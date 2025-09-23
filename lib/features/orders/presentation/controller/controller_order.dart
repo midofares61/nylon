@@ -10,7 +10,6 @@ import 'package:nylon/features/orders/data/models/get_all_order.dart';
 import 'package:nylon/features/orders/data/models/one_order_model.dart';
 import 'package:nylon/features/orders/data/models/one_order_return.dart';
 import 'package:nylon/features/orders/data/models/return_order.dart';
-import 'package:nylon/features/payment/presentation/controller/controller_payment.dart';
 import 'package:nylon/core/url/url_api.dart';
 import 'package:nylon/features/login/presentation/controller/controller_login.dart';
 import 'package:nylon/core/function/method_GPUD.dart';
@@ -112,7 +111,7 @@ class ControllerOrder extends OrdersController {
     );
 
     response.fold((failure) {
-      Get.snackbar('خطأ', 'تعذر التحقق من حالة الطلب');
+      // Get.snackbar('خطأ', 'تعذر التحقق من حالة الطلب');
     }, (data) async {
       if (data['success'] == true && data['status'] == 'allowed') {
         orderIdSuccess = orderId;
@@ -421,7 +420,7 @@ class ControllerOrder extends OrdersController {
             );
           } else {
             print('⚠️ order_id غير موجود في رد selectPaymentMethodOnOrder');
-            Get.snackbar('خطأ', 'لم يتم استلام رقم الطلب من السيرفر.');
+            // Get.snackbar('خطأ', 'لم يتم استلام رقم الطلب من السيرفر.');
           }
         } else {
           statusRequestSelectPayment = StatusRequest.failure;

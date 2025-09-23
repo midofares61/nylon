@@ -1,16 +1,22 @@
-import 'package:nylon/features/home/data/models/mobile_featured.dart';
+import 'package:nylon/features/home/data/models/mobile_featured.dart' as mf;
 
 class ProductsFeatured {
   List<Products>? products;
   List<Products>? productsAr;
   List<Products>? productsEn;
   String? sort;
+  String? title;
   String? nameAr;
   String? nameEn;
   String? status;
+  String? categoryId; // ضيف السطر ده
 
   ProductsFeatured(
-      {this.products, this.productsAr, this.productsEn, this.sort});
+      {this.products,
+      this.productsAr,
+      this.productsEn,
+      this.sort,
+      this.categoryId});
 
   ProductsFeatured.fromJson(Map<String, dynamic> json) {
     if (json['products'] != null) {
@@ -35,6 +41,7 @@ class ProductsFeatured {
     nameAr = json['name_ar'];
     nameEn = json['name_en'];
     status = json['status'];
+    categoryId = json['category_id']; // ضيف السطر ده
   }
 
   int getSortOrder() {
@@ -57,7 +64,7 @@ class ProductsFeatured {
   }
 }
 
-class Products extends Productss {
+class Products extends mf.Productss {
   String? productIdP;
   String? thumb;
   String? nameP;
@@ -65,18 +72,12 @@ class Products extends Productss {
   String? percent;
   String? textOffer;
   String? exclusive;
-  num? priceP; // هنا غيرنا int? إلى num?
+  num? priceP;
   dynamic specials;
   bool? quantityP;
   bool? tax;
   String? expiredNew;
-  @override
-  int? rating;
   String? href;
-  @override
-  num? afterDiscount;
-  @override
-  List<Discounts>? offer;
 
   Products({
     this.productIdP,
@@ -91,7 +92,6 @@ class Products extends Productss {
     this.quantityP,
     this.tax,
     this.expiredNew,
-    this.rating,
     this.href,
     required super.name,
     required super.special,
@@ -100,50 +100,75 @@ class Products extends Productss {
     required super.description,
     required super.quantity,
     required super.image,
-    this.afterDiscount,
-    this.offer,
+    super.afterDiscount,
+    super.offer,
+    super.rating,
   });
 
+  static num _pickNum(dynamic v) {
+    if (v == null) return 0;
+    if (v is num) return v;
+    if (v is String) {
+      final m = RegExp(r'[-+]?\d*\.?\d+').firstMatch(v);
+      if (m != null) return num.tryParse(m.group(0)!) ?? 0;
+    }
+    return 0;
+  }
+
   factory Products.fromJson(Map<String, dynamic> json) {
+    final parsedPrice = _pickNum(json['price']);
+    final parsedSpecial = _pickNum(json['special']);
+    final parsedRating = _pickNum(json['rating']).toInt();
+    final parsedAfter = _pickNum(json['after_discount']);
+
+    final offers = (json['offer'] is List)
+        ? (json['offer'] as List)
+            .map((e) => mf.Discounts.fromJson(e as Map<String, dynamic>))
+            .toList()
+        : null;
+
     return Products(
-      name: json['name'] ?? '',
-      special: json["special"] ?? 0,
-      productId: json['product_id'] ?? '',
-      price: json['price'] is num
-          ? json['price']
-          : json['price'] is String
-              ? num.tryParse(json['price']) ?? 0
-              : 0,
-      description: json['description'] ?? '',
-      quantity: json['quantity'] ?? 0,
-      image: json['thumb'] ?? '',
-      rating: json['rating'] is num
-          ? json['rating']
-          : num.tryParse(json['rating']?.toString() ?? '') ?? 0,
-      afterDiscount: json['after_discount'] is num
-          ? json['after_discount']
-          : json['after_discount'] is String
-              ? num.tryParse(json['after_discount']) ?? 0
-              : 0,
-      offer: json['offer'] != null
-          ? (json['offer'] as List).map((v) => Discounts.fromJson(v)).toList()
-          : null,
+      name: (json['name'] ?? '').toString(),
+      special: parsedSpecial,
+      productId: (json['product_id'] ?? '').toString(),
+      price: parsedPrice,
+      description: (json['description'] ?? '').toString(),
+      quantity: json['quantity'] is bool
+          ? ((json['quantity'] as bool) ? 1 : 0)
+          : _pickNum(json['quantity']).toInt(),
+      image: (json['thumb'] ?? '').toString(),
+      rating: parsedRating,
+      afterDiscount: parsedAfter,
+      offer: offers,
+      productIdP: json['product_id']?.toString(),
+      thumb: json['thumb']?.toString(),
+      nameP: json['name']?.toString(),
+      descriptionP: json['description']?.toString(),
+      percent: json['percent']?.toString(),
+      textOffer: json['text_offer']?.toString(),
+      exclusive: json['exclusive']?.toString(),
+      priceP: parsedPrice,
+      specials: json['special'],
+      quantityP: json['quantity'] is bool ? json['quantity'] as bool : null,
+      tax: json['tax'] == true,
+      expiredNew: json['expired_new']?.toString(),
+      href: json['href']?.toString(),
     );
   }
 
   @override
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['product_id'] = productIdP;
-    data['thumb'] = thumb;
-    data['name'] = name;
-    data['description'] = description;
+    final data = <String, dynamic>{};
+    data['product_id'] = productIdP ?? productId;
+    data['thumb'] = thumb ?? image;
+    data['name'] = nameP ?? name;
+    data['description'] = descriptionP ?? description;
     data['percent'] = percent;
     data['text_offer'] = textOffer;
     data['exclusive'] = exclusive;
-    data['price'] = priceP;
+    data['price'] = priceP ?? price;
     data['special'] = special;
-    data['quantity'] = quantityP;
+    data['quantity'] = quantityP ?? (quantity != null ? quantity! > 0 : null);
     data['tax'] = tax;
     data['expired_new'] = expiredNew;
     data['rating'] = rating;

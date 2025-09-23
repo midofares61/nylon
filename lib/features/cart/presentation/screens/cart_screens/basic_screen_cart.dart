@@ -19,9 +19,9 @@ class _ScreenCartState extends State<ScreenCart> {
   final ControllerCart _controller = Get.find<ControllerCart>();
 
   final List<Widget> screensCart = [
-    Cart(),
+    const Cart(),
     VerificationUserCart(),
-    OrderConfirmationNew(),
+    const OrderConfirmationNew(),
     const OrderSuccessfully(),
   ];
 

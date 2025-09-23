@@ -17,7 +17,6 @@ import 'package:nylon/features/cart/presentation/screens/widgets/row_invoice.dar
 import 'package:nylon/features/payment/data/models/payment_model.dart';
 import 'package:nylon/features/payment/presentation/screens/widgets/Payment_card_fild.dart';
 import 'package:nylon/features/payment/presentation/screens/widgets/payment_Image.dart';
-import 'package:nylon/core/url/url_api.dart';
 
 class SendOrderBalance extends StatefulWidget {
   const SendOrderBalance({super.key});
@@ -275,7 +274,7 @@ class ContainerPaymentDataBalance extends StatelessWidget {
                       if (paymentsData.images != null &&
                           paymentsData.images!.length > 1)
                         Flexible(
-                          child: Container(
+                          child: SizedBox(
                             width: MediaQuery.of(context).size.width * 0.90,
                             child: Column(
                               mainAxisSize: MainAxisSize.min,

@@ -1,14 +1,13 @@
-// Application-level settings for the Runner target.
-//
-// This may be replaced with something auto-generated from metadata (e.g., pubspec.yaml) in the
-// future. If not, the values below would default to using the project name when this becomes a
-// 'flutter create' template.
+// Application-level settings for the Runner target (macOS).
+// Place this file at: macos/Runner/Configs/AppInfo.xcconfig
 
-// The application's name. By default this is also the title of the Flutter window.
+// ===== Minimum macOS version (adjust if a plugin requires higher) =====
+MACOSX_DEPLOYMENT_TARGET = 12.0
+
+// ===== Product identity =====
 PRODUCT_NAME = nylon
+PRODUCT_BUNDLE_IDENTIFIER = com.nylonsa.app.macos
 
-// The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.example.nylon
-
-// The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2025 com.example. All rights reserved.
+// You can also add/override any other app-level settings here, e.g.:
+// CODE_SIGN_STYLE = Automatic
+// DEVELOPMENT_TEAM = YOURTEAMID

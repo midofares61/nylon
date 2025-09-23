@@ -14,10 +14,18 @@ import 'package:nylon/core/url/url_api.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:nylon/core/widgets/login/dialog.dart';
 import 'package:nylon/core/widgets/primary_button.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class Profile extends StatelessWidget {
   Profile({super.key});
   final MyServices _myServices = Get.find();
+  Future<void> _launchUrl(String url) async {
+    final Uri uri = Uri.parse(url);
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      throw Exception('Could not launch $url');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -143,19 +151,20 @@ class Profile extends StatelessWidget {
                           label: "202".tr,
                           boxSize: boxSize,
                           icon: Icons.star_outline),
-                      ContainerProfileImage(
-                        onTap: () async {
-                          ControllerLogin controllerLogin = Get.find();
-                          await controllerLogin.resetSession();
+                      if (_myServices.userIsLogin())
+                        ContainerProfileImage(
+                          onTap: () async {
+                            ControllerLogin controllerLogin = Get.find();
+                            await controllerLogin.resetSession();
 
-                          // ثم إعادة توجيه المستخدم لأول صفحة
-                          Get.offAllNamed(NamePages.pFirst);
-                        },
-                        svg: '',
-                        label: "203".tr,
-                        boxSize: boxSize,
-                        icon: Icons.login_outlined,
-                      ),
+                            // ثم إعادة توجيه المستخدم لأول صفحة
+                            Get.offAllNamed(NamePages.pFirst);
+                          },
+                          svg: '',
+                          label: "203".tr,
+                          boxSize: boxSize,
+                          icon: Icons.login_outlined,
+                        ),
                       if (_myServices.sharedPreferences.getString("UserId") !=
                           null)
                         ContainerProfileImage(
@@ -284,17 +293,15 @@ class Profile extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     SizedBox(
-                        height: 45,
-                        child: ButtonOnCart(
-                          label: '25'.tr,
-                          onTap: () {
-                            //MyServices _myServices = Get.find();
-                            // myServices.sharedPreferences.//'6352'
-                            // _myServices.sharedPreferences.setString('UserId', '6352');
-                            // _myServices.sharedPreferences.setString('Phone', '6352');
-                          },
-                          width: boxSize.maxWidth * 0.35,
-                        )),
+                      height: 45,
+                      child: ButtonOnCart(
+                        label: '25'.tr, // مثلاً: تواصل معنا
+                        onTap: () => _launchUrl(
+                          "https://www.nylonsa.com/index.php?route=information/contact",
+                        ),
+                        width: boxSize.maxWidth * 0.35,
+                      ),
+                    ),
                     SizedBox(
                       width: boxSize.maxWidth * 0.08,
                     ),
@@ -302,7 +309,9 @@ class Profile extends StatelessWidget {
                         height: 45,
                         child: ButtonOnCart(
                           label: '24'.tr,
-                          onTap: () {},
+                          onTap: () => _launchUrl(
+                            "https://apps.apple.com/eg/app/%D9%86%D8%A7%D9%8A%D9%84%D9%88%D9%86-nylon-sa/id6748893786",
+                          ),
                           width: boxSize.maxWidth * 0.35,
                         )),
                   ],
@@ -323,6 +332,12 @@ class InformationAppOnProfile extends StatelessWidget {
   const InformationAppOnProfile({
     super.key,
   });
+  Future<void> _launchUrl(String url) async {
+    final Uri uri = Uri.parse(url);
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      throw Exception('Could not launch $url');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -334,19 +349,43 @@ class InformationAppOnProfile extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            Text(
-              '69'.tr,
-              style: Theme.of(context).textTheme.bodySmall,
+            InkWell(
+              onTap: () => _launchUrl(
+                "https://www.nylonsa.com/index.php?route=information/information&information_id=6",
+              ),
+              child: Text(
+                '69'.tr, // سياسة الارجاع
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      decoration: TextDecoration.underline, // يبان كـ رابط
+                      color: Colors.blue,
+                    ),
+              ),
             ),
             const Text('.'),
-            Text(
-              '70'.tr,
-              style: Theme.of(context).textTheme.bodySmall,
+            InkWell(
+              onTap: () => _launchUrl(
+                "https://www.nylonsa.com/index.php?route=information/information&information_id=3",
+              ),
+              child: Text(
+                '70'.tr, // سياسة الخصوصية
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      decoration: TextDecoration.underline,
+                      color: Colors.blue,
+                    ),
+              ),
             ),
             const Text('.'),
-            Text(
-              '71'.tr,
-              style: Theme.of(context).textTheme.bodySmall,
+            InkWell(
+              onTap: () => _launchUrl(
+                "https://www.nylonsa.com/index.php?route=information/information&information_id=5",
+              ),
+              child: Text(
+                '71'.tr, // اتفاقية المستخدم
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      decoration: TextDecoration.underline,
+                      color: Colors.blue,
+                    ),
+              ),
             ),
           ],
         ),
@@ -373,7 +412,7 @@ class InformationAppOnProfile extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              '${"67".tr} 2024 ',
+              '${"67".tr} 2025',
               style: Theme.of(context).textTheme.bodySmall,
             ),
             Text(
@@ -400,6 +439,12 @@ class RowSocialMediaApp extends StatelessWidget {
     required this.onTapInist,
     required this.onTapTiktok,
   });
+  Future<void> _launchUrl(String url) async {
+    final Uri uri = Uri.parse(url);
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      throw Exception('Could not launch $url');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -407,27 +452,43 @@ class RowSocialMediaApp extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         InkWell(
-          onTap: onTapFacebook,
+          onTap: () => _launchUrl("https://www.facebook.com/nylonsaa"),
           child: const CircleAvatar(
             radius: 12,
             backgroundImage: AssetImage('images/facebook.png'),
           ),
         ),
-        const SizedBox(
-          width: 8,
-        ),
+        const SizedBox(width: 8),
         InkWell(
-          onTap: onTapInist,
+          onTap: () => _launchUrl("https://x.com/sa_nylon_?lang=ar"),
+          child: Container(
+            width: 24, // نفس مقاس باقي الأيقونات
+            height: 24,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white, // خلفية بيضا عشان الصورة لو مش دائرية
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(3), // تصغير الصورة جوا الدائرة
+              child: Image.asset(
+                'images/twitter.png',
+                fit: BoxFit.contain,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        InkWell(
+          onTap: () => _launchUrl("https://www.instagram.com/sa_nylon_"),
           child: const CircleAvatar(
             radius: 12,
             backgroundImage: AssetImage('images/inist.png'),
           ),
         ),
-        const SizedBox(
-          width: 8,
-        ),
+        const SizedBox(width: 8),
         InkWell(
-          onTap: onTapSnap,
+          onTap: () => _launchUrl(
+              "https://www.snapchat.com/@nylon_sa?share_id=KMX-o-hj0k8&locale=ar-AE"),
           child: const CircleAvatar(
             radius: 12,
             backgroundImage: AssetImage('images/snap.png'),
@@ -435,7 +496,7 @@ class RowSocialMediaApp extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         InkWell(
-          onTap: onTapTiktok,
+          onTap: () => _launchUrl("https://www.tiktok.com/@nylon_sa"),
           child: const CircleAvatar(
             radius: 12,
             backgroundImage: AssetImage('images/tiktok.png'),

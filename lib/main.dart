@@ -15,6 +15,7 @@ import 'package:nylon/features/orders/presentation/controller/controller_order.d
 import 'package:nylon/features/fortune_wheel/presentation/controller/controller_fortune.dart';
 import 'package:nylon/features/login/presentation/controller/controller_login.dart';
 // لا تستورد ControllerPayment هنا - سيتم تحميله عند الحاجة فقط
+import 'package:nylon/core/utils/platform.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,7 +25,7 @@ void main() async {
     await _setupSystemConfiguration();
 
     // تهيئة Firebase
-    await _initializeFirebase();
+    // await _initializeFirebase();
 
     // تهيئة الخدمات الأساسية
     await _initializeServices();
@@ -52,11 +53,17 @@ Future<void> _setupSystemConfiguration() async {
 }
 
 // تهيئة Firebase
+// Future<void> _initializeFirebase() async {
+//   await Firebase.initializeApp(
+//     options: DefaultFirebaseOptions.currentPlatform,
+//   );
+//   debugPrint('✅ Firebase تم تهيئته بنجاح');
+// }
+// تهيئة Firebase
 Future<void> _initializeFirebase() async {
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-  debugPrint('✅ Firebase تم تهيئته بنجاح');
+  if (isFirebaseEnabledOnThisPlatform) {
+    // Firebase.initializeApp(...) / FirebaseMessaging.instance.getToken() ...
+  }
 }
 
 // تهيئة الخدمات الأساسية
@@ -92,7 +99,7 @@ Future<void> _registerCoreControllers() async {
     debugPrint('✅ Controllers الأساسية تم تسجيلها');
   } catch (e) {
     debugPrint('❌ خطأ في تسجيل Controllers: $e');
-    throw e;
+    rethrow;
   }
 }
 
@@ -203,8 +210,11 @@ class _ErrorApp extends StatelessWidget {
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: () {
-                  // إعادة تشغيل التطبيق
-                  SystemNavigator.pop();
+                  if (isMobile) {
+                    SystemNavigator.pop(); // موبايل
+                  } else {
+                    exit(0); // سطح مكتب (macOS)
+                  }
                 },
                 child: const Text('إغلاق التطبيق'),
               ),

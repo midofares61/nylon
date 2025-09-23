@@ -31,24 +31,29 @@ class CategoryDataSourceImpl implements CategoryDataSource {
   }
 
   @override
-  Future<Either<StatusRequest, Map>> getOneCategory(
-      {required String idCategory,
-      int? page,
-      String? order,
-      String? sort}) async {
-    var response = await _method.postData(
-        url:
-            '${AppApi.urlGetOneCategory}${_myServices.sharedPreferences.getString('token')}${_myServices.getLanguageCode()}',
-        data: {
-          'path': idCategory,
-          'page': page.toString(),
-          'order': order,
-          'sort': sort
-        });
-    return response.fold((failure) {
-      return left(failure);
-    }, (data) {
-      return right(data);
-    });
+  Future<Either<StatusRequest, Map<String, dynamic>>> getOneCategory({
+    required String idCategory,
+    int? page,
+    String? order,
+    String? sort,
+  }) async {
+    final token = _myServices.sharedPreferences.getString('token') ?? '';
+    final lang = _myServices.getLanguageCode(); // نفس اللي كنت بتستخدمه
+    final url = '${AppApi.urlGetOneCategory}$token$lang';
+
+    // ابنِ الـ body بدون حقول null
+    final Map<String, dynamic> data = {
+      'path': idCategory,
+      if (page != null) 'page': page.toString(),
+      if (order != null) 'order': order,
+      if (sort != null) 'sort': sort,
+    };
+
+    final response = await _method.postData(url: url, data: data);
+
+    return response.fold(
+      (failure) => left(failure),
+      (data) => right(Map<String, dynamic>.from(data)),
+    );
   }
 }

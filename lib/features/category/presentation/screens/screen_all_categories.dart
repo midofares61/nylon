@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import 'package:nylon/core/function/hindling_data_view.dart';
 import 'package:nylon/core/languages/function_string.dart';
 import 'package:nylon/core/routes/name_pages.dart';
 import 'package:nylon/core/theme/colors_app.dart';
-import 'package:nylon/features/category/presentation/controller/controller_category.dart';
 import 'package:nylon/core/widgets/coutm_app_bar_tow.dart';
+
+import 'package:nylon/features/category/presentation/controller/controller_category.dart';
 import 'package:nylon/features/home/presentation/screens/widgets/products_container_home.dart';
 
 class ViewcCategories extends StatefulWidget {
@@ -16,12 +18,29 @@ class ViewcCategories extends StatefulWidget {
 }
 
 class _ViewcCategoriesState extends State<ViewcCategories> {
-//final controller  =  Get.lazyPut<ControllerCategory>(() => ControllerCategory());
   final _controller = Get.put(ControllerCategory());
+  Locale? _lastLocale;
+
   @override
   void initState() {
-    _controller.updateCategories();
     super.initState();
+    // نخلي أول نداء بعد ما الشجرة والـ locale يثبتوا
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _controller.updateCategories();
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // لو اللغة اتغيّرت أثناء العمل، أعد التحميل بنفس الشاشة
+    final current = Localizations.localeOf(context);
+    if (_lastLocale != current) {
+      _lastLocale = current;
+      _controller.updateCategories();
+      // لو حابب ترجع لأول تصنيف وقت تغيّر اللغة:
+      // _controller.selectedIndex.value = 0;
+    }
   }
 
   @override
@@ -29,13 +48,43 @@ class _ViewcCategoriesState extends State<ViewcCategories> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: customAppBarTow(title: '67'.tr),
-      body: GetBuilder<ControllerCategory>(builder: (controller) {
-        return HandlingDataView(
+      body: GetBuilder<ControllerCategory>(
+        builder: (controller) {
+          return HandlingDataView(
             statusRequest: controller.statusRequest!,
             widget: Obx(() {
-              final categories = controller.categories.value!.productsFeatured!;
-              final selectedIndex = controller.selectedIndex.value;
-              final selectedCategory = categories[selectedIndex];
+              final data = controller.categories.value;
+
+              // حماية من null أو القوائم الفاضية
+              final categories = data?.productsFeatured ?? [];
+              if (categories.isEmpty) {
+                return Center(child: Text('148'.tr)); // "لا توجد منتجات"
+              }
+
+              final selIndex = controller.selectedIndex.value
+                  .clamp(0, categories.length - 1);
+              final selectedCategory = categories[selIndex];
+
+              final isAr = (Get.locale?.languageCode ?? 'ar')
+                  .toLowerCase()
+                  .startsWith('ar');
+
+              // اختَر قائمة المنتجات المناسبة للّغة الحالية مع fallback
+              final List productsForLang = () {
+                final List ar = (selectedCategory.productsAr ?? []) as List;
+                final List en = (selectedCategory.productsEn ?? []) as List;
+                final List base = (selectedCategory.products ?? []) as List;
+
+                if (isAr) {
+                  if (ar.isNotEmpty) return ar;
+                  if (base.isNotEmpty) return base;
+                  return en;
+                } else {
+                  if (en.isNotEmpty) return en;
+                  if (base.isNotEmpty) return base;
+                  return ar;
+                }
+              }();
 
               return Row(
                 children: [
@@ -51,23 +100,21 @@ class _ViewcCategoriesState extends State<ViewcCategories> {
                       ),
                       itemCount: categories.length,
                       itemBuilder: (context, i) {
-                        final category = categories[i];
-                        final isSelected = selectedIndex == i;
+                        final cat = categories[i];
+                        final isSelected = selIndex == i;
                         return InkWell(
-                          onTap: () {
-                            controller.selectedIndex.value = i;
-                          },
+                          onTap: () => controller.selectedIndex.value = i,
                           child: Container(
                             alignment: Alignment.center,
                             height: 54,
                             color: isSelected
                                 ? AppColors.primaryColor
                                 : Colors.white,
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
                             child: Text(
-                              translate(
-                                category.nameAr ?? 'notName',
-                                category.nameEn ?? 'NotName',
-                              )!,
+                              translate(cat.nameAr ?? 'notName',
+                                      cat.nameEn ?? 'NotName') ??
+                                  'NotName',
                               style: Theme.of(context)
                                   .textTheme
                                   .bodySmall
@@ -79,15 +126,19 @@ class _ViewcCategoriesState extends State<ViewcCategories> {
                                     fontWeight: FontWeight.normal,
                                   ),
                               textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         );
                       },
                     ),
                   ),
-                  selectedCategory.products != null
-                      ? Expanded(
-                          child: GridView.builder(
+
+                  // شبكة المنتجات
+                  Expanded(
+                    child: productsForLang.isNotEmpty
+                        ? GridView.builder(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 4, vertical: 10),
                             gridDelegate:
@@ -97,9 +148,9 @@ class _ViewcCategoriesState extends State<ViewcCategories> {
                               crossAxisSpacing: 5,
                               childAspectRatio: 0.50,
                             ),
-                            itemCount: selectedCategory.products?.length ?? 0,
+                            itemCount: productsForLang.length,
                             itemBuilder: (context, i) {
-                              final product = selectedCategory.products![i];
+                              final product = productsForLang[i];
                               return ProductsContainerHome(
                                 products: product,
                                 onTap: () {
@@ -110,17 +161,18 @@ class _ViewcCategoriesState extends State<ViewcCategories> {
                                 onTapCart: () {},
                               );
                             },
-                          ),
-                        )
-                      : Expanded(
-                          child: Center(
-                          child: Text('148'.tr),
-                        ))
+                          )
+                        : Center(child: Text('148'.tr)), // لا توجد منتجات
+                  )
                 ],
               );
             }),
-            onRefresh: () {});
-      }),
+            onRefresh: () async {
+              await _controller.updateCategories();
+            },
+          );
+        },
+      ),
     );
   }
 }

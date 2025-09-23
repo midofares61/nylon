@@ -6,7 +6,6 @@ import 'package:nylon/core/services/services.dart';
 import 'package:nylon/core/widgets/login/dialog.dart';
 import 'package:nylon/core/widgets/primary_button.dart';
 import 'package:nylon/features/addresses/data/models/address_model.dart';
-import 'package:nylon/features/login/data/models/get_customer_Byp_hone.dart';
 import 'package:nylon/features/profile/data/data_sources/profile_data_source.dart';
 
 abstract class UserController extends GetxController {

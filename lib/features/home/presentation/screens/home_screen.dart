@@ -3,16 +3,22 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:nylon/core/function/hindling_data_view.dart';
 import 'package:nylon/core/routes/name_pages.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:nylon/core/widgets/cached_network_image.dart';
+import 'package:nylon/core/languages/controllerLocale.dart';
 
 import 'package:nylon/core/theme/colors_app.dart';
 import 'package:nylon/core/widgets/coutm_app_bar_tow.dart';
 import 'package:nylon/features/home/data/models/search_model.dart';
 import 'package:nylon/features/home/presentation/controller/home_controller.dart';
 import 'package:nylon/features/home/presentation/screens/view_all_widget_home.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
+import 'package:nylon/core/function/method_GPUD.dart'; // فيه class Method
+import 'package:flutter/foundation.dart';
+
+// ✅ عدّل import حسب مكان الكنترولر عندك (المرفوع باسم controllerLocale.dart)
+import 'package:nylon/core/services/services.dart';
+// ✅ عدّل import حسب مكان MyServices عندك
+// ✅ عدّل import حسب اسم كلاس الروابط عندك وملفها (أنت قلت عندك static const String serachProduct)
+import 'package:nylon/core/url/url_api.dart';
 
 class ScreenHome extends StatelessWidget {
   const ScreenHome({super.key});
@@ -38,7 +44,7 @@ class ScreenHome extends StatelessWidget {
                 statusRequest: controller.statusRequest!,
                 widget: GetBuilder<ControllerHome>(
                   builder: (controller) {
-                    return HomeViewAllWidget();
+                    return const HomeViewAllWidget();
                   },
                 ),
                 onRefresh: () {
@@ -54,83 +60,180 @@ class ScreenHome extends StatelessWidget {
 class CustomSearchDelegate extends SearchDelegate {
   @override
   String? get searchFieldLabel => '12'.tr;
+
   @override
   TextStyle? get searchFieldStyle =>
       Theme.of(Get.context!).textTheme.bodyMedium;
 
-  // تغيير الميثود الخاصة بالبحث لتكون بطيئة فقط عند الضغط على "بحث"
+  // زرار مسح النص
   @override
   List<Widget> buildActions(BuildContext context) {
     return [
       IconButton(
         icon: const Icon(Icons.clear),
         onPressed: () {
-          query = ''; // مسح النص المدخل
-          showSuggestions(context); // إظهار الاقتراحات عند المسح
+          query = '';
+          showSuggestions(context);
         },
       ),
     ];
   }
 
+  // سهم الرجوع
   @override
   Widget buildLeading(BuildContext context) {
     return IconButton(
       icon: const Icon(Icons.arrow_back),
-      onPressed: () {
-        close(context, null); // إغلاق البحث
-      },
+      onPressed: () => close(context, null),
     );
   }
 
+  // نتائج نهائية (لو المستخدم ضغط Enter/بحث)
   @override
   Widget buildResults(BuildContext context) {
+    final q = query.trim();
+    if (q.isEmpty) {
+      return Center(child: Text("search_empty".tr));
+    }
     return FutureBuilder<List<Products>>(
-      future: query.isNotEmpty ? searchPosts(query) : Future.value([]),
+      future: searchPosts(q),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         } else if (snapshot.hasError) {
           return const Center(child: Text('Error '));
-        } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-          return const Center(child: Text('No results found'));
-        } else {
-          List<Products> results = snapshot.data!;
-          return ProductSearchResults(products: results);
         }
+        final results = snapshot.data ?? [];
+        if (results.isEmpty) {
+          return Center(child: Text("search_empty".tr));
+        }
+        return ProductSearchResults(products: results);
       },
     );
   }
 
+  // الاقتراحات — تتحدث لحظيًا من أول حرف
   @override
   Widget buildSuggestions(BuildContext context) {
-    return Container(
-      color: Colors.white,
-      child: const Center(child: Text('ابحث باستخدام كلمات رئيسية')),
+    final q = query.trim();
+
+    // لو مفيش كتابة: رسالة إرشادية
+    if (q.isEmpty) {
+      return Container(
+        color: Colors.white,
+        child: Center(child: Text("search_hint".tr)),
+      );
+    }
+
+    // فيه كتابة حتى لو حرف واحد → نجيب نتائج مباشرة
+    return FutureBuilder<List<Products>>(
+      future: searchPosts(q),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) {
+          return Center(child: Text("search_error".tr));
+        }
+        final results = snapshot.data ?? [];
+        if (results.isEmpty) {
+          return Center(child: Text("search_empty".tr));
+        }
+        return ProductSearchResults(products: results);
+      },
     );
   }
+}
 
-  Future<List<Products>> searchPosts(String query) async {
-    final response = await http.post(
-      Uri.parse(
-          'https://khaled.nylonsa.com/index.php?route=api/product/search'),
-      body: {'search': query},
-    );
+Future<List<Products>> searchPosts(String q) async {
+  if (q.isEmpty) return [];
 
-    if (response.statusCode == 200) {
-      var jsonResponse = json.decode(response.body);
+  // Debounce بسيط علشان يقلل الطلبات وقت الكتابة
+  await Future.delayed(const Duration(milliseconds: 250));
 
-      if (jsonResponse['products'] != null) {
-        SearchModel searchModel = SearchModel.fromJson(jsonResponse);
-
-        // إرجاع قائمة المنتجات فقط من الموديل
-        return searchModel.products?.products ?? [];
-      } else {
-        return [];
-      }
+  // 1) اللغة
+  String lang = 'en-gb';
+  try {
+    if (Get.isRegistered<ControllerLocal>()) {
+      lang = Get.find<ControllerLocal>().apiLang; // 'ar' أو 'en-gb'
     } else {
-      throw Exception('Failed to load products');
+      final my = Get.find<MyServices>();
+      final sharedLang = my.sharedPreferences.getString('Lang') ?? 'en';
+      lang = sharedLang.toLowerCase() == 'ar' ? 'ar' : 'en-gb';
+    }
+  } catch (_) {}
+
+  // 2) التوكن
+  final my = Get.find<MyServices>();
+  final token = my.sharedPreferences.getString('api_token') ??
+      my.sharedPreferences.getString('token') ??
+      '';
+
+  // 3) URL النهائي — زي أسلوبك بالظبط
+  final url = '${AppApi.serachProduct}$token&lang=$lang';
+
+  // 4) نفّذ POST أولاً (search في الـ body) — ده اللي السيرفر متوقعه
+  final method = Get.find<Method>();
+  if (kDebugMode) {
+    debugPrint(
+        '🔎 [SEARCH] (POST) q="$q" lang=$lang token=${token.isNotEmpty ? "SET" : "MISSING"}');
+    debugPrint('🔎 [SEARCH] (POST) URL: $url  | body: {search: "$q"}');
+  }
+
+  final postResp = await method.postData(url: url, data: {'search': q});
+
+  List<Products> parseProducts(Map<String, dynamic> data) {
+    try {
+      final searchModel = SearchModel.fromJson(data);
+      return searchModel.products?.products ?? <Products>[];
+    } catch (e) {
+      if (kDebugMode) debugPrint('❌ [SEARCH] Parsing error: $e');
+      return <Products>[];
     }
   }
+
+  final postResult = postResp.fold<List<Products>>((failure) {
+    if (kDebugMode) debugPrint('❌ [SEARCH] POST Failure: $failure');
+    return <Products>[];
+  }, (data) {
+    if (kDebugMode) {
+      final preview = data.toString();
+      debugPrint(
+          '🔎 [SEARCH] POST OK, preview: ${preview.length > 300 ? preview.substring(0, 300) : preview}');
+    }
+    return parseProducts(Map<String, dynamic>.from(data));
+  });
+
+  if (postResult.isNotEmpty) {
+    if (kDebugMode) {
+      debugPrint('✅ [SEARCH] Using POST results: ${postResult.length}');
+    }
+    return postResult;
+  }
+
+  // 5) Fallback: جرّب GET (search في الـ query) لو POST رجّع products:null
+  final safeQ = Uri.encodeQueryComponent(q);
+  final getUrl = '${AppApi.serachProduct}$token&lang=$lang&search=$safeQ';
+  if (kDebugMode) {
+    debugPrint('🟡 [SEARCH] Fallback GET → $getUrl');
+  }
+
+  final getResp = await method.getData(url: getUrl);
+
+  final getResult = getResp.fold<List<Products>>((failure) {
+    if (kDebugMode) debugPrint('❌ [SEARCH] GET Failure: $failure');
+    return <Products>[];
+  }, (data) {
+    if (kDebugMode) {
+      final preview = data.toString();
+      debugPrint(
+          '🔎 [SEARCH] GET OK, preview: ${preview.length > 300 ? preview.substring(0, 300) : preview}');
+    }
+    return parseProducts(data);
+  });
+
+  if (kDebugMode) debugPrint('🔚 [SEARCH] Final results: ${getResult.length}');
+  return getResult;
 }
 
 class ProductSearchResults extends StatelessWidget {
@@ -185,7 +288,6 @@ class ProductSearchResults extends StatelessWidget {
                       Image.asset("images/riyalsymbol_compressed.png",
                           height: 16),
                       const SizedBox(width: 4),
-                      Text('11'.tr), // أو كلمة "ريال" حسب ترجمتك
                     ],
                   ),
                   if (product.specialP ?? false)
@@ -204,66 +306,3 @@ class ProductSearchResults extends StatelessWidget {
     );
   }
 }
-
-
-
-  // void launchURL(String url) {
-  //   // استخدم حزمة مثل url_launcher لفتح الرابط
-  //   // يمكن إضافتها عبر pubspec.yaml
-  //   // import 'package:url_launcher/url_launcher.dart';
-  //   launch(url);
-  // }
-
-
-
-/*
-ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                children: [
-                  _spacerSizedBox(),
-                 const SearchAndNotification(),
-                  const SizedBox(height: 8),
-                  
-                 CategoriesOnHome(sliders: _controller.dataHome!.categoryMenu!.sliders!),
-                  const SizedBox(height: 8),
-              InkWell(
-  onTap: () {},
-  child: Container(
-    height: constraints.maxHeight * 0.40, 
-    decoration: BoxDecoration(
-      image: DecorationImage(
-        image: NetworkImage(_controller.dataHome!.bigBanner!.imageEn!),
-        fit: BoxFit.cover, 
-      ),
-    ),
-  ),
-),
-                       
-                  
-                  // HomeImage(onTap:(){
-                    
-                  // },image: 'images/test2.png',width: constraints.maxWidth,height:constraints.maxHeight*0.50,),
-                 
-                  _spacerSizedBox(),
-                  _buildSeeAll('اقوي العروض', 'Best offers'),
-                  _spacerSizedBox(),
-                
-                  SilderOffers(image:_controller.dataHome!.mobileSlider!.image!,),
-                  _spacerSizedBox(),
-                  _buildSeeAll(_controller.dataHome!.mobileFeatured!.nameAr!,  _controller.dataHome!.mobileFeatured!.nameEn!),
-                  _spacerSizedBox(),
-                  
-                  ProductsListOnHome(products: _controller.dataHome!.mobileFeatured!.products!,),
-                 _spacerSizedBox(),
-                     HomeImage(onTap: () {},image: 'images/test3.png',width: constraints.maxWidth,height:160),
-                  _spacerSizedBox(),
-                  _buildSeeAll('اقوي عروض رمضان', 'The best Ramadan offers'),
-                //  _spacerSizedBox(),
-                 // const   ProductsListOnHome(),
-                  _spacerSizedBox(),
-                      HomeImage(onTap:(){},image: 'images/test2.png',width: constraints.maxWidth,height:160 ,),
-                 _spacerSizedBox(),
-                GridViewBannerHome(banner: _controller.dataHome!.multiBanner!,),
-                ],
-              );
-*/

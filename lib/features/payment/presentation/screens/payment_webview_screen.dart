@@ -64,7 +64,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
             } else if (url.contains(widget.failKeyword)) {
               Future.microtask(() {
                 Get.back();
-                Get.snackbar("فشل الدفع", "تم إلغاء أو فشل عملية الدفع");
+                // Get.snackbar("فشل الدفع", "تم إلغاء أو فشل عملية الدفع");
               });
 
               return NavigationDecision.prevent;
@@ -82,7 +82,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
           },
           onWebResourceError: (error) {
             print("❌ WebView error: ${error.errorCode} - ${error.description}");
-            Get.snackbar("خطأ في الاتصال", error.description);
+            // Get.snackbar("خطأ في الاتصال", error.description);
           },
         ),
       )

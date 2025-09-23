@@ -1,6 +1,6 @@
-platform :osx, '10.14'
+platform :osx, '11.0'
 
-# CocoaPods analytics sends network stats synchronously affecting flutter build latency.
+# تسريع البيلد
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
 
 project 'Runner', {
@@ -28,14 +28,42 @@ flutter_macos_podfile_setup
 
 target 'Runner' do
   use_frameworks!
+  use_modular_headers!
+
+  # ثبّت نسخة SDK لكل Firebase Pods
+  $FirebaseSDKVersion = '11.10.0'
+
+  # 👇 إجبار FirebaseSharedSwift على 11.10.0 علشان نتفادى Swift 6 (`sending`)
+  pod 'FirebaseSharedSwift', '11.10.0'
 
   flutter_install_all_macos_pods File.dirname(File.realpath(__FILE__))
+
   target 'RunnerTests' do
     inherit! :search_paths
   end
 end
 
 post_install do |installer|
+  installer.pods_project.targets.each do |t|
+    t.build_configurations.each do |config|
+      # تثبيت الدبلويمنت ونسخة Swift زي ما عملنا قبل كده
+      config.build_settings['MACOSX_DEPLOYMENT_TARGET'] = '10.15'
+      config.build_settings['SWIFT_VERSION'] = '5.0'
+
+      # 🔽 إزالة تكرار -lc++ من OTHER_LDFLAGS إن وجد
+      flags = config.build_settings['OTHER_LDFLAGS']
+      if flags.is_a?(Array)
+        # سيب نسخة واحدة بس من -lc++
+        seen = {}
+        config.build_settings['OTHER_LDFLAGS'] = flags.select do |f|
+          key = (f == '-lc++') ? 'lc++' : f
+          !seen.key?(key) && (seen[key] = true)
+        end
+      end
+    end
+  end
+
+  # إعدادات Flutter الافتراضية
   installer.pods_project.targets.each do |target|
     flutter_additional_macos_build_settings(target)
   end

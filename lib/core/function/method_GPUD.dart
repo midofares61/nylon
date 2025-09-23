@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:dartz/dartz.dart';
-import 'package:http/http.dart ' as http;
+import 'package:http/http.dart' as http;
 import 'package:nylon/core/function/status_request.dart';
 import 'package:path/path.dart';
 import 'check_internet.dart';

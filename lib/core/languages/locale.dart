@@ -18,7 +18,7 @@ class MyLocale implements Translations {
           '12': 'ابحث عن منتجك المفضل',
           '13': 'مرحبا بك في متجر نايلون',
           '14':
-              'احصل علي كل مقاضيك في مكان واحد\n  باسعار اقل من اسعار الجملةر ',
+              'احصل علي كل مقاضيك في مكان واحد\n  باسعار اقل من اسعار الجملة ',
           '15': 'أبدا الاستمتاع',
           '16': 'الرئيسية',
           '17': 'الاقسام',
@@ -73,10 +73,10 @@ class MyLocale implements Translations {
           '65': 'الأقسام الفرعية',
           '66': 'الكمية',
           '67': 'نايلون',
-          '68': 'عرض المزيد',
+          'more_item': 'عرض المزيد',
           '69': 'سياسة الارجاع',
           '70': 'سياسة الخصوصية',
-          '71': 'حقوق المستهلك',
+          '71': 'اتفاقية المستخدم',
           '72': 'الاصدار',
           '73': 'جميع الحقوق محفوظة',
           '74': 'رسوم الشحن',
@@ -226,6 +226,19 @@ class MyLocale implements Translations {
           'delete_account_confirm': 'حذف',
           'delete_account_fail': 'فشل حذف الحساب من السيرفر',
           'delete_account_no_data': 'لا توجد بيانات كافية لحذف الحساب',
+          'vericfy_page_text':
+              "يرجى إدخال رقم هاتفك لتأكيد الطلب وإتمام عملية الشراء.\n"
+                  "إذا كنت مسجلاً من قبل، سنعرض بياناتك تلقائيًا.\n"
+                  "وإذا لم يكن لديك حساب، يمكنك إنشاء حساب جديد وإضافة عنوان.",
+          "code_active": "برجاء ادخال رمز التحقق ",
+          "confirm_text": "تأكيد",
+          "search_hint": "ابحث باستخدام كلمات رئيسية",
+          "search_error": "حدث خطأ، حاول مرة أخرى",
+          "search_empty": "لا توجد نتائج",
+          "track_on_smsa": "تتبع على سمسا 🔗",
+          "tracking_pending": "جارٍ تجهيز الشحنة وإرسالها لشركة الشحن",
+          "copied": "تم النسخ",
+          "order_status": "حالة الطلب",
         },
         'en': {
           '1': 'Welcome to Nylon Store',
@@ -298,7 +311,7 @@ class MyLocale implements Translations {
           '65': 'Subsections',
           '66': 'Quantity',
           '67': 'NYLON',
-          '68': 'See All',
+          'more_item': 'See All',
           '69': 'Return policy',
           '70': 'privacy policy',
           '71': 'Consumer Rights',
@@ -457,6 +470,20 @@ class MyLocale implements Translations {
           'delete_account_confirm': 'Delete',
           'delete_account_fail': 'Failed to delete account from server',
           'delete_account_no_data': 'No enough data to delete account',
+          'vericfy_page_text':
+              "Please enter your phone number to confirm the request and complete your purchase.\n"
+                  "If you're already registered, we'll display your details automatically.\n"
+                  "If you don't have an account, you can create a new one and add an address.",
+          "code_active": "Please enter the verification code ",
+          "confirm_text": "confirm",
+          "search_hint": "Search using keywords",
+          "search_error": "An error occurred, please try again",
+          "search_empty": "No results found",
+          "track_on_smsa": "Track on SMSA 🔗",
+          "tracking_pending":
+              "Your order is being prepared and will be handed to the courier",
+          "copied": "Copied",
+          "order_status": "Order Status",
         }
       };
 }

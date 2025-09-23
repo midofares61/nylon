@@ -10,10 +10,24 @@
     
     <!-- إعدادات أمان الشبكة -->
     <key>NSAppTransportSecurity</key>
+   <dict>
+  <key>NSAllowsArbitraryLoads</key><false/>
+  <key>NSExceptionDomains</key>
+  <dict>
+    <key>nylonsa.com</key>
     <dict>
-        <key>NSAllowsArbitraryLoads</key>
-        <true/>
+      <key>NSIncludesSubdomains</key><true/>
+      <key>NSExceptionAllowsInsecureHTTPLoads</key><false/>
+      <key>NSTemporaryExceptionMinimumTLSVersion</key><string>TLSv1.2</string>
     </dict>
+    <key>www.nylonsa.com</key>
+    <dict>
+      <key>NSIncludesSubdomains</key><true/>
+      <key>NSExceptionAllowsInsecureHTTPLoads</key><false/>
+      <key>NSTemporaryExceptionMinimumTLSVersion</key><string>TLSv1.2</string>
+    </dict>
+  </dict>
+</dict>
 
     <!-- إعدادات أساسية للتطبيق -->
     <key>CFBundleDevelopmentRegion</key>

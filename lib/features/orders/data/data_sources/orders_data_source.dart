@@ -148,7 +148,7 @@ class OrdersDataSourceImpl implements OrdersDataSource {
   Future<Either<StatusRequest, Map>> selectIdAddressOnOrder({
     required String idAddress,
   }) async {
-    Get.snackbar('جاري التحديث', 'يتم تحديث الفاتورة...');
+    // Get.snackbar('جاري التحديث', 'يتم تحديث الفاتورة...');
 
     var response = await _method.postData(
       url:
@@ -172,7 +172,7 @@ class OrdersDataSourceImpl implements OrdersDataSource {
   Future<Either<StatusRequest, Map>> selectPaymentMethodOnOrder({
     required String paymentMethod,
   }) async {
-    Get.snackbar('جاري التحديث', 'يتم تحديث الفاتورة...');
+    // Get.snackbar('جاري التحديث', 'يتم تحديث الفاتورة...');
 
     var response = await _method.postData(
       url:

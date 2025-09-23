@@ -37,11 +37,10 @@ class _PaymentRedirectWatcherState extends State<PaymentRedirectWatcher> {
         await _controllerLogin.resetSession();
         Get.offAllNamed(NamePages.pBottomBar);
       } else {
-        Get.snackbar("فشل الدفع", "لم يتم الدفع بنجاح، يرجى المحاولة مجددًا");
+        // Get.snackbar("فشل الدفع", "لم يتم الدفع بنجاح، يرجى المحاولة مجددًا");
         Get.offAllNamed(NamePages.pBottomBar);
       }
     } catch (e) {
-      Get.snackbar("خطأ", "فشل الاتصال بالسيرفر");
       Get.offAllNamed(NamePages.pBottomBar);
     }
   }

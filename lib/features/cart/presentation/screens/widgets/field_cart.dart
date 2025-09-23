@@ -7,20 +7,19 @@ class CustomFiledCart extends StatelessWidget {
   final String hint;
   final TextEditingController controller;
   final String? Function(String?)? validator;
-  IconData? icon ;
+  IconData? icon;
 
-  CustomFiledCart({
-    Key? key,
-    required this.width,
-    required this.hint,
-    required this.controller,
-    this.validator,
-    this.icon
-  }) : super(key: key);
+  CustomFiledCart(
+      {super.key,
+      required this.width,
+      required this.hint,
+      required this.controller,
+      this.validator,
+      this.icon});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: width,
       child: TextFormField(
         validator: validator,
@@ -39,25 +38,26 @@ class CustomFiledCart extends StatelessWidget {
                 fontSize: 11,
                 fontWeight: FontWeight.normal,
               ),
-              suffixIcon: Icon(icon,size: 18,color: Colors.black54,),
-              
-      
-          contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-      
+          suffixIcon: Icon(
+            icon,
+            size: 18,
+            color: Colors.black54,
+          ),
+          contentPadding:
+              const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(20),
-            borderSide: BorderSide.none,  
+            borderSide: BorderSide.none,
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(20),
             borderSide: BorderSide.none,
           ),
-      
           errorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(20),
-            borderSide: BorderSide(color: const Color.fromARGB(255, 206, 47, 47), width: 1),
+            borderSide: const BorderSide(
+                color: Color.fromARGB(255, 206, 47, 47), width: 1),
           ),
-        
         ),
         cursorHeight: 25,
         cursorColor: Colors.blue,

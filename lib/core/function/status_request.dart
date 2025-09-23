@@ -19,6 +19,7 @@ enum StatusRequest {
   forbidden,
   notFound,
   empty,
+  none,
 }
 
 StatusRequest handleStatusCode(

@@ -29,48 +29,52 @@ class Language extends StatelessWidget {
       body: Container(
         padding: const EdgeInsets.all(16),
         child: GetBuilder<ControllerLocal>(builder: (controller) {
+          final currentCode = Get.locale?.languageCode ??
+              _myServices.sharedPreferences.getString('Lang') ??
+              'ar';
+
+          final isAr = currentCode == 'ar';
+
           return Directionality(
-            textDirection: TextDirection.ltr,
+            textDirection: isAr ? TextDirection.rtl : TextDirection.ltr,
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 RadioListTile(
-                    activeColor: AppColors.primaryColor,
-                    title: Text(
-                      'العربية',
+                  activeColor: AppColors.primaryColor,
+                  title: Text('العربية',
                       style: Theme.of(context)
                           .textTheme
                           .bodySmall
-                          ?.copyWith(fontSize: 14, fontFamily: 'ar'),
-                    ),
-                    value: 'ar',
-                    groupValue: _myServices.sharedPreferences.getString('Lang'),
-                    onChanged: (value) {
-                      controller.chooseLanguages(
-                          codeLocale: 'ar',
-                          than: () {
-                            controller.update();
-                          });
-                    }),
+                          ?.copyWith(fontSize: 14, fontFamily: 'ar')),
+                  value: 'ar',
+                  groupValue: currentCode, // <-- بدل الـ prefs هنا
+                  onChanged: (_) {
+                    controller.chooseLanguages(
+                        codeLocale: 'ar',
+                        than: () {
+                          // نرجّع للواجهة الرئيسية
+                          Get.offAllNamed(NamePages.pBottomBar);
+                        });
+                  },
+                ),
                 RadioListTile(
-                    activeColor: AppColors.primaryColor,
-                    title: Text(
-                      'English',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            fontSize: 14,
-                            fontFamily: 'en',
-                          ),
-                    ),
-                    value: 'en',
-                    groupValue: _myServices.sharedPreferences.getString('Lang'),
-                    onChanged: (value) {
-                      controller.chooseLanguages(
-                          codeLocale: 'en',
-                          than: () {
-                            controller.update();
-                          });
-                    }),
+                  activeColor: AppColors.primaryColor,
+                  title: Text('English',
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodySmall
+                          ?.copyWith(fontSize: 14, fontFamily: 'en')),
+                  value: 'en',
+                  groupValue: currentCode, // <-- بدل الـ prefs هنا
+                  onChanged: (_) {
+                    controller.chooseLanguages(
+                        codeLocale: 'en',
+                        than: () {
+                          Get.offAllNamed(NamePages.pBottomBar);
+                        });
+                  },
+                ),
               ],
             ),
           );

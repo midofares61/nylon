@@ -1,2 +1,9 @@
-#include "../../Flutter/Flutter-Debug.xcconfig"
-#include "Warnings.xcconfig"
+// Debug configuration for Runner (macOS)
+// Place this file at: macos/Runner/Configs/Debug.xcconfig
+
+// Include Flutter-provided build settings for Debug.
+#include? "../../Flutter/Flutter-Debug.xcconfig"
+
+// Warnings & local app info
+#include? "Warnings.xcconfig"
+#include? "AppInfo.xcconfig"

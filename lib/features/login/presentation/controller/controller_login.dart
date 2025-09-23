@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:nylon/core/utils/platform.dart';
 
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:flutter/material.dart';
@@ -307,6 +308,8 @@ class ControllerLogin extends LoginController {
   }
 
   getTokenDev() async {
+    if (!isMobile) return;
+
     String? tokenDev = await FirebaseMessaging.instance.getToken();
     print('=========================================== Token Dev ');
     print(tokenDev);
@@ -316,8 +319,11 @@ class ControllerLogin extends LoginController {
   void onInit() {
     //createToken();
     checkAndCreateToken();
-    getTokenDev();
-    // getCustomerByphone(phone: 'phone');
+    if (isMobile) {
+      getTokenDev(); // نفس الكود القديم للأندرويد/الـ iOS
+    } else {
+      debugPrint('⚠️ Skip FCM on macOS');
+    } // getCustomerByphone(phone: 'phone');
     super.onInit();
   }
 

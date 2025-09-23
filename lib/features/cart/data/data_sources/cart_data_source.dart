@@ -4,7 +4,6 @@ import 'package:nylon/core/function/method_GPUD.dart';
 import 'package:nylon/core/function/status_request.dart';
 import 'package:nylon/core/services/services.dart';
 import 'package:nylon/core/url/url_api.dart';
-import 'package:nylon/features/cart/data/models/get_cart_model.dart';
 
 abstract class CartDataSource {
   Future<Either<StatusRequest, Map<String, dynamic>>> getCart();

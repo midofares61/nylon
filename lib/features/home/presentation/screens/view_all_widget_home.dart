@@ -10,8 +10,11 @@ import 'package:nylon/features/home/presentation/screens/widgets/grid_view_banne
 import 'package:nylon/features/home/presentation/screens/widgets/image_home.dart';
 import 'package:nylon/features/home/presentation/screens/widgets/products_list_on_home.dart';
 import 'package:nylon/features/home/presentation/screens/widgets/slider_offers.dart';
-
+import 'package:nylon/core/function/url_utils.dart';
+import 'package:nylon/core/routes/name_pages.dart';
+import 'package:nylon/core/languages/function_string.dart';
 import '../../data/models/mobile_featured.dart';
+import 'package:nylon/features/home/presentation/widgets/mobile_slider_section.dart';
 
 class HomeViewAllWidget extends StatefulWidget {
   const HomeViewAllWidget({super.key});
@@ -93,19 +96,37 @@ class _HomeViewAllWidgetState extends State<HomeViewAllWidget> {
         return GridViewBannerHome(banner: multiBanner);
       case 'products_featured':
         ProductsFeatured products = item['data'];
+
         return ProductsListOnHome(
           products: _myServices.sharedPreferences.getString('Lang') == 'ar'
               ? products.productsAr!
               : products.productsEn!,
           nameAr: products.nameAr,
           nameEn: products.nameEn,
+          categoryId: products.categoryId, // ✅ مهم
         );
+
       case 'big_banner':
         final bigBanner = item['data'];
         return HomeBigBanner(
           imageAr: bigBanner.imageAr,
           imageEn: bigBanner.imageEn,
-          onTap: () {},
+          onTap: () {
+            final bigBanner = item['data'];
+            final id = extractPathParam(bigBanner.categories);
+            if (id != null && id.isNotEmpty) {
+              Get.toNamed(
+                NamePages.pOneCategory,
+                arguments: {
+                  'category_id': id, // مفتاح مضمون مدعوم في الشاشة
+                  'title': translate(bigBanner.ar, bigBanner.en),
+                },
+              );
+            } else {
+              // هنا تقدر تفتح الرابط كما هو (لو SEO URL) أو تتجاهل
+              // launchUrlString(bigBanner.categories ?? '');
+            }
+          },
         );
       case 'mobile_featured':
         MobileFeatured products = item['data'];
@@ -113,6 +134,16 @@ class _HomeViewAllWidgetState extends State<HomeViewAllWidget> {
           products: products.products!,
           nameAr: products.nameAr,
           nameEn: products.nameEn,
+        );
+      case 'products_featured':
+        ProductsFeatured products = item['data'];
+        return ProductsListOnHome(
+          products: _myServices.sharedPreferences.getString('Lang') == 'ar'
+              ? products.productsAr!
+              : products.productsEn!,
+          nameAr: products.nameAr,
+          nameEn: products.nameEn,
+          categoryId: products.categoryId,
         );
       case 'category_menu':
         CategoryMenu categoryMenu = item['data'];
@@ -126,9 +157,11 @@ class _HomeViewAllWidgetState extends State<HomeViewAllWidget> {
         );
 
       case 'mobile_slider':
-        final mobileSlider = item['data'];
-        List<ImageData> imageSliders = mobileSlider.image ?? [];
-        return SilderOffers(image: imageSliders);
+        // ✅ استخدم الويدجت اللي فيها onTap وتحليل الروابط
+        final MobileSlider mobileSlider = item['data'];
+        debugPrint(
+            '🎞️ mobile_slider items=${mobileSlider.image?.length ?? 0}');
+        return MobileSliderSection(slider: mobileSlider);
 
       default:
         return Container();

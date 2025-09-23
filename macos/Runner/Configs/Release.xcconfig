@@ -1,2 +1,9 @@
-#include "../../Flutter/Flutter-Release.xcconfig"
-#include "Warnings.xcconfig"
+// Release configuration for Runner (macOS)
+// Place this file at: macos/Runner/Configs/Release.xcconfig
+
+// Include Flutter-provided build settings for Release.
+#include? "../../Flutter/Flutter-Release.xcconfig"
+
+// Warnings & local app info
+#include? "Warnings.xcconfig"
+#include? "AppInfo.xcconfig"

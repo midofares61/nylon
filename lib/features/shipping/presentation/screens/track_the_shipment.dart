@@ -7,67 +7,175 @@ import 'package:nylon/core/widgets/coutm_app_bar_tow.dart';
 import 'package:intl/intl.dart';
 import 'package:nylon/features/shipping/presentation/controller/controller_shipping.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 class TrackTheShipmentDetails extends StatelessWidget {
   const TrackTheShipmentDetails({super.key});
+
+  // مرّة واحدة لكل لغة
+  static final Set<String> _initedLocales = <String>{};
+
+  Future<void> _ensureDateLocale(String? lang) async {
+    final l = (lang?.toLowerCase() == 'ar') ? 'ar' : 'en';
+    if (_initedLocales.contains(l)) return;
+    await initializeDateFormatting(l);
+    _initedLocales.add(l);
+  }
+
   String formatDate(String? dateString) {
     try {
-      MyServices myServices = Get.find();
-      var lang = myServices.sharedPreferences.getString('Lang');
-      dateString = dateString?.replaceAll('/', '-');
+      if (dateString == null || dateString.isEmpty) return '';
+      String s = dateString.replaceAll('/', '-').trim();
 
-      DateTime dateTime = DateTime.parse(dateString!);
-      return DateFormat('EEEE, d MMMM', lang).format(dateTime);
+      final candidates = <DateFormat>[
+        DateFormat('dd-MM-yyyy'),
+        DateFormat('dd/MM/yyyy'),
+        DateFormat('yyyy-MM-dd'),
+        DateFormat('yyyy/MM/dd'),
+      ];
+
+      DateTime? dt;
+      for (final f in candidates) {
+        try {
+          dt = f.parseStrict(s);
+          break;
+        } catch (_) {}
+      }
+      dt ??= DateTime.parse(s);
+
+      final myServices = Get.find<MyServices>();
+      final lang = myServices.sharedPreferences.getString('Lang') ?? 'ar';
+      return DateFormat('EEEE, d MMMM', lang).format(dt);
     } catch (e) {
-      print(e.toString());
-      return '';
+      // fallback لو فشل
+      return dateString ?? '';
     }
   }
 
-  // هنا أضفناها
-  void openLink(String url) async {
-    if (await canLaunchUrl(Uri.parse(url))) {
-      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-    } else {
-      print('Could not launch $url');
+  Future<String> formatDateAsync(String? dateString) async {
+    try {
+      final my = Get.find<MyServices>();
+      final lang =
+          (my.sharedPreferences.getString('Lang') ?? 'ar').toLowerCase();
+      await _ensureDateLocale(lang);
+
+      if (dateString == null || dateString.isEmpty) return '';
+      String s = dateString.replaceAll('/', '-').trim();
+
+      final fmts = <DateFormat>[
+        DateFormat('yyyy-MM-dd'),
+        DateFormat('dd-MM-yyyy'),
+        DateFormat('dd/MM/yyyy'),
+        DateFormat('yyyy/MM/dd'),
+      ];
+      DateTime? dt;
+      for (final f in fmts) {
+        try {
+          dt = f.parseStrict(s);
+          break;
+        } catch (_) {}
+      }
+      dt ??= DateTime.tryParse(s) ?? DateTime.now();
+
+      final locale = (lang == 'ar') ? 'ar' : 'en';
+      return DateFormat('EEEE, d MMMM', locale).format(dt);
+    } catch (e) {
+      return dateString ?? '';
     }
+  }
+
+  void openLink(String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri != null && await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  String normalizeHtml(String? html) {
+    if (html == null) return '';
+    String s = html;
+    s = s.replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n');
+    s = s.replaceAll(RegExp(r'<[^>]+>'), '');
+    s = s.replaceAll('&nbsp;', ' ').replaceAll('&amp;', '&');
+    return s.trim();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: customAppBarTow(title: ' ${'115'.tr} #8728'),
+      appBar: customAppBarTow(title: ' ${'115'.tr}'),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: GetBuilder<ControllerShipping>(
-            init: ControllerShipping(),
-            builder: (controller) {
-              return ListView(
-                children: [
-                  const SizedBox(
-                    height: 20,
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      Column(
+          init: ControllerShipping(),
+          builder: (controller) {
+            final data = controller.trackingShippingData?.data;
+
+            // حماية من الـ null لحد ما الداتا تيجي
+            if (data == null) {
+              return const Center(child: CircularProgressIndicator());
+            }
+
+            final histories = data.histories ?? const [];
+            final totals = data.totals ?? const [];
+
+            // إجمالي الطلب بأمان (من غير firstWhere كراش)
+            String totalText = '';
+            for (final t in totals) {
+              if ((t.title ?? '') == 'الاجمالي') {
+                totalText = t.text ?? '';
+                break;
+              }
+            }
+
+            return ListView(
+              children: [
+                const SizedBox(height: 20),
+
+                // الهيدر: Row خارجي + Expanded حوالين الـ Column لتفادي unbounded
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            formatDate(controller
-                                .trackingShippingData!.data!.dateAdded!),
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
-                                ?.copyWith(
+                          // تاريخ إنشاء الطلب
+                          // تاريخ إنشاء الطلب (مانع للّف ومتحكم في الارتفاع/السكيل)
+                          FittedBox(
+                            alignment: Alignment.centerLeft,
+                            fit: BoxFit
+                                .scaleDown, // يصغّر النص لو المساحة ضيقة بدل ما يلف سطر جديد
+                            child: Text(
+                              formatDate(data.dateAdded),
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
+                              textScaler: const TextScaler.linear(
+                                  1.0), // يمنع تكبير النظام
+                              strutStyle: const StrutStyle(
+                                height: 1.2,
+                                forceStrutHeight:
+                                    true, // يثبت ارتفاع السطر ويقلل فرق baseline بين الأرقام والعربي
+                              ),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.copyWith(
                                     color: Colors.black,
-                                    fontWeight: FontWeight.w400),
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: 12, // أصغر
+                                    height: 1.2, // مع strut يمسك الارتفاع كويس
+                                  ),
+                            ),
                           ),
                           const SizedBox(
-                            height: 8,
-                          ),
+                              height: 4), // قللنا المسافة تحت التاريخ
+
+                          // رقم الطلب + نسخ
                           Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
                                 '${'100'.tr} :',
@@ -75,48 +183,47 @@ class TrackTheShipmentDetails extends StatelessWidget {
                                     .textTheme
                                     .bodySmall
                                     ?.copyWith(
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.w400),
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w400,
+                                    ),
                               ),
-                              const SizedBox(
-                                width: 5,
-                              ),
+                              const SizedBox(width: 5),
                               Text(
-                                '#${controller.trackingShippingData!.data!.orderId!}',
+                                '#${data.orderId ?? ''}',
                                 style: Theme.of(context)
                                     .textTheme
                                     .bodySmall
                                     ?.copyWith(
-                                        color: Colors.black,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w400),
+                                      color: Colors.black,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w400,
+                                    ),
                               ),
-                              const SizedBox(
-                                width: 8,
-                              ),
+                              const SizedBox(width: 8),
                               InkWell(
-                                  onTap: () async {
-                                    try {
-                                      Clipboard.setData(ClipboardData(
-                                          text: controller.trackingShippingData!
-                                              .data!.orderId!));
-                                      ClipboardData? clipboardContent =
-                                          await Clipboard.getData('text/plain');
-                                      print('${clipboardContent!.text}');
-                                    } catch (e) {
-                                      print(e.toString());
-                                    }
-                                  },
-                                  child: const Icon(
-                                    Icons.copy,
-                                    size: 16,
-                                    color: Colors.black87,
-                                  ))
+                                onTap: () async {
+                                  final v = data.orderId ?? '';
+                                  await Clipboard.setData(
+                                      ClipboardData(text: v));
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('copied'.tr),
+                                      duration:
+                                          const Duration(milliseconds: 800),
+                                    ),
+                                  );
+                                },
+                                child: const Icon(
+                                  Icons.copy,
+                                  size: 16,
+                                  color: Colors.black87,
+                                ),
+                              ),
                             ],
                           ),
-                          const SizedBox(
-                            height: 20,
-                          ),
+                          const SizedBox(height: 20),
+
+                          // رقم تتبع الشحنة + نسخ (المقطع اللي طلبت تعديله)
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -126,50 +233,74 @@ class TrackTheShipmentDetails extends StatelessWidget {
                                     .textTheme
                                     .bodySmall
                                     ?.copyWith(
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.w400),
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w400,
+                                    ),
                               ),
                               const SizedBox(width: 5),
-                              Text(
-                                '#${controller.trackingShippingData!.data!.orderTrackId ?? ''}',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
-                                    ?.copyWith(
+                              if ((data.orderTrackId ?? '0') == '0')
+                                Flexible(
+                                  fit: FlexFit.loose, // آمن داخل Row
+                                  child: Text(
+                                    ' ${"tracking_pending".tr}',
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall
+                                        ?.copyWith(
+                                          color: Colors.black87,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                  ),
+                                )
+                              else ...[
+                                Text(
+                                  '#${data.orderTrackId!}',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.copyWith(
                                         color: Colors.black,
                                         fontSize: 13,
-                                        fontWeight: FontWeight.w400),
-                              ),
-                              const SizedBox(width: 5),
-                              InkWell(
-                                onTap: () async {
-                                  await Clipboard.setData(ClipboardData(
-                                      text: controller.trackingShippingData!
-                                              .data!.orderTrackId ??
-                                          ''));
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('تم نسخ رقم التتبع'),
-                                      duration: Duration(seconds: 1),
-                                    ),
-                                  );
-                                },
-                                child: const Icon(Icons.copy,
-                                    size: 16, color: Colors.black87),
-                              ),
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                ),
+                                const SizedBox(width: 5),
+                                InkWell(
+                                  onTap: () async {
+                                    await Clipboard.setData(ClipboardData(
+                                      text: data.orderTrackId ?? '',
+                                    ));
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text('copied'.tr),
+                                        duration:
+                                            const Duration(milliseconds: 800),
+                                      ),
+                                    );
+                                  },
+                                  child: const Icon(
+                                    Icons.copy,
+                                    size: 16,
+                                    color: Colors.black87,
+                                  ),
+                                ),
+                              ],
                             ],
                           ),
                           const SizedBox(height: 8),
+
+                          // رابط التتبع في سمسا
                           InkWell(
                             onTap: () {
-                              final link = controller
-                                  .trackingShippingData!.data!.linkSmsa;
+                              final link = data.linkSmsa;
                               if (link != null && link.isNotEmpty) {
                                 openLink(link);
                               }
                             },
                             child: Text(
-                              'تتبع على سمسا 🔗',
+                              'track_on_smsa'.tr,
                               style: Theme.of(context)
                                   .textTheme
                                   .bodySmall
@@ -181,243 +312,139 @@ class TrackTheShipmentDetails extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const Spacer(),
-                      if (controller.trackingShippingData!.data?.totals !=
-                              null &&
-                          controller
-                              .trackingShippingData!.data!.totals!.isNotEmpty)
-                        Text(
-                          '${'45'.tr} : ${controller.trackingShippingData!.data?.totals!.firstWhere((total) => total.title == 'الاجمالي').text ?? ''}',
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium
-                              ?.copyWith(
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.w300),
-                        ),
-                    ],
-                  ),
-                  // const DateANumberATotalOrder(),
-                  const SizedBox(
-                    height: 20,
-                  ),
-                  Row(
-                    children: [
-                      Expanded(
-                        flex: 4,
-                        child: Text(
-                          '132'.tr,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(
-                                  color: Colors.black,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w400),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 3,
-                        child: Text(
-                          '145'.tr,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.w400),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(
-                    height: 12,
-                  ),
-                  ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      separatorBuilder: (context, i) => const SizedBox(
-                            height: 8,
-                          ),
-                      itemCount: controller
-                              .trackingShippingData!.data!.histories!.length ??
-                          0,
-                      itemBuilder: (context, i) {
-                        return RowDetailsTrack(
-                          title: controller.trackingShippingData!.data!
-                                  .histories![i].status ??
-                              '',
-                          leding: controller.trackingShippingData!.data!
-                                  .histories![i].dateAdded ??
-                              '',
-                          supTitle: controller.trackingShippingData!.data!
-                                  .histories![i].comment ??
-                              '',
-                        );
-                      }),
-
-                  //      const SizedBox(height: 20,),
-                  //      Row(children: [
-                  //      Icon(Icons.check_circle,color: Colors.green[600],),
-                  //       const  SizedBox(width: 8,),
-                  //       Expanded(
-                  // flex: 3,
-                  // child: Column(
-                  //  crossAxisAlignment: CrossAxisAlignment.start,
-                  //  children: [
-                  //    Text('141'.tr,style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  //  color: Colors.black,fontSize: 14,fontWeight: FontWeight.w700
-                  //      ),),
-                  //      const  SizedBox(height: 4,),
-                  //  Text('${'115'.tr} #8728',style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  //  color: Colors.black,fontSize: 11,fontWeight: FontWeight.w600
-                  //      ),),
-
-                  //  ],
-                  // ),
-                  //       ),
-
-                  //        Expanded(
-                  // flex: 1,
-                  //  child: Text('1ss42'.tr,style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  //  color: Colors.green[800],fontSize: 14,fontWeight: FontWeight.w600
-                  //       ),),
-                  //        ),
-
-                  //     ],),
-                  // const SizedBox(height: 20,),
-                  //     Container(
-                  //       padding: const EdgeInsets.all(20),
-                  //       width: MediaQuery.of(context).size.width*0.90,
-                  //       decoration: BoxDecoration(
-                  // boxShadow: [BoxShadow(color: AppColors.background,spreadRadius: 0.5,blurRadius: 7)],
-                  // borderRadius: BorderRadius.circular(12),
-                  //       color: Colors.white
-                  //       ),
-                  //       child: Column(
-                  // crossAxisAlignment: CrossAxisAlignment.start,
-                  // children: [
-                  // Text('89'.tr,style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  //  color: const Color.fromARGB(255, 92, 90, 90),fontSize: 12,fontWeight: FontWeight.w600
-                  //       ) ,),
-                  //       Padding(
-                  //         padding: const EdgeInsets.all(10.0),
-                  //         child: Column(
-                  //           crossAxisAlignment: CrossAxisAlignment.start,
-                  //           children: [
-                  //            Text('فيصل بن حمد',style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  //  color: Colors.black,fontSize: 13,fontWeight: FontWeight.w600
-                  //       ) ,),
-                  //       const SizedBox(height: 10,),
-                  //              Text('الرياض : شارع أبوبكر الصديق ',style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  //  color: Colors.black,fontSize: 13,fontWeight: FontWeight.w400
-                  //       ) ,),
-                  //        const SizedBox(height:16,),
-                  //               Text('(+096) 973-757-096',style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  //  color: Colors.black,fontSize: 13,fontWeight: FontWeight.w400
-                  //       ) ,),
-
-                  //           ],
-
-                  //         ),
-                  //       )
-
-                  //       ],),
-                  //     ),
-                  const SizedBox(
-                    height: 20,
-                  ),
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    width: MediaQuery.of(context).size.width * 0.90,
-                    decoration: BoxDecoration(
-                        boxShadow: [
-                          BoxShadow(
-                              color: AppColors.background,
-                              spreadRadius: 0.5,
-                              blurRadius: 7)
-                        ],
-                        borderRadius: BorderRadius.circular(12),
-                        color: Colors.white),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '143'.tr,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(
-                                  color: Colors.black,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600),
-                        ),
-                        const SizedBox(
-                          height: 10,
-                        ),
-                        Text(
-                          '144'.tr,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(
-                                  color: Colors.black,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.normal),
-                        ),
-                        const SizedBox(
-                          height: 10,
-                        ),
-                        const Row(
-                          children: [
-                            Icon(
-                              Icons.star_border_sharp,
-                              size: 30,
-                              color: Colors.black54,
-                            ),
-                            SizedBox(
-                              width: 3,
-                            ),
-                            Icon(
-                              Icons.star_border_sharp,
-                              size: 30,
-                              color: Colors.black54,
-                            ),
-                            SizedBox(
-                              width: 3,
-                            ),
-                            Icon(
-                              Icons.star_border_sharp,
-                              size: 30,
-                              color: Colors.black54,
-                            ),
-                            SizedBox(
-                              width: 3,
-                            ),
-                            Icon(
-                              Icons.star_border_sharp,
-                              size: 30,
-                              color: Colors.black54,
-                            ),
-                            SizedBox(
-                              width: 3,
-                            ),
-                            Icon(
-                              Icons.star_border_sharp,
-                              size: 30,
-                              color: Colors.black54,
-                            ),
-                          ],
-                        )
-                      ],
                     ),
+
+                    const SizedBox(width: 8),
+
+                    // الإجمالي (لو متوفّر)
+                    if (totals.isNotEmpty && totalText.isNotEmpty)
+                      Flexible(
+                        child: Text(
+                          '${'45'.tr} : $totalText',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    color: Colors.black,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w300,
+                                  ),
+                        ),
+                      ),
+                  ],
+                ),
+
+                const SizedBox(height: 20),
+
+                // العناوين
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 4,
+                      child: Text(
+                        '132'.tr,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Colors.black,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w400,
+                            ),
+                      ),
+                    ),
+                    Expanded(
+                      flex: 3,
+                      child: Text(
+                        '145'.tr,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Colors.black,
+                              fontWeight: FontWeight.w400,
+                            ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 12),
+
+                // تاريخ الحالة
+                ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: histories.length,
+                  separatorBuilder: (context, i) => const SizedBox(height: 8),
+                  itemBuilder: (context, i) {
+                    final h = histories[i];
+                    return RowDetailsTrack(
+                      title: h.status ?? '',
+                      leding: h.dateAdded ?? '',
+                      supTitle: normalizeHtml(h.comment),
+                    );
+                  },
+                ),
+
+                const SizedBox(height: 20),
+
+                // تقييم التجربة
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  width: MediaQuery.of(context).size.width * 0.90,
+                  decoration: BoxDecoration(
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.background,
+                        spreadRadius: 0.5,
+                        blurRadius: 7,
+                      ),
+                    ],
+                    borderRadius: BorderRadius.circular(12),
+                    color: Colors.white,
                   ),
-                  const SizedBox(
-                    height: 10,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '143'.tr,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Colors.black,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        '144'.tr,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Colors.black,
+                              fontSize: 13,
+                              fontWeight: FontWeight.normal,
+                            ),
+                      ),
+                      const SizedBox(height: 10),
+                      const Row(
+                        children: [
+                          Icon(Icons.star_border_sharp,
+                              size: 30, color: Colors.black54),
+                          SizedBox(width: 3),
+                          Icon(Icons.star_border_sharp,
+                              size: 30, color: Colors.black54),
+                          SizedBox(width: 3),
+                          Icon(Icons.star_border_sharp,
+                              size: 30, color: Colors.black54),
+                          SizedBox(width: 3),
+                          Icon(Icons.star_border_sharp,
+                              size: 30, color: Colors.black54),
+                          SizedBox(width: 3),
+                          Icon(Icons.star_border_sharp,
+                              size: 30, color: Colors.black54),
+                        ],
+                      ),
+                    ],
                   ),
-                ],
-              );
-            }),
+                ),
+                const SizedBox(height: 10),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -425,9 +452,10 @@ class TrackTheShipmentDetails extends StatelessWidget {
 
 class RowDetailsTrack extends StatelessWidget {
   final String title;
-  String? supTitle;
+  final String? supTitle;
   final String leding;
-  RowDetailsTrack({
+
+  const RowDetailsTrack({
     super.key,
     required this.title,
     this.supTitle,
@@ -439,13 +467,8 @@ class RowDetailsTrack extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          Icons.check_circle,
-          color: Colors.green[600],
-        ),
-        const SizedBox(
-          width: 8,
-        ),
+        Icon(Icons.check_circle, color: Colors.green[600]),
+        const SizedBox(width: 8),
         Expanded(
           flex: 3,
           child: Column(
@@ -454,20 +477,20 @@ class RowDetailsTrack extends StatelessWidget {
               Text(
                 title,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.black,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w400),
+                      color: Colors.black,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w400,
+                    ),
               ),
-              const SizedBox(
-                height: 4,
-              ),
-              if (supTitle != null && supTitle!.isNotEmpty)
+              const SizedBox(height: 4),
+              if ((supTitle ?? '').isNotEmpty)
                 Text(
                   supTitle!,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Colors.black,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w400),
+                        color: Colors.black,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w400,
+                      ),
                 ),
             ],
           ),
@@ -476,77 +499,13 @@ class RowDetailsTrack extends StatelessWidget {
           flex: 1,
           child: Text(
             leding,
+            textAlign: TextAlign.end,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Colors.black, fontSize: 15, fontWeight: FontWeight.w300),
+                  color: Colors.black,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w300,
+                ),
           ),
-        ),
-      ],
-    );
-  }
-}
-
-class DateANumberATotalOrder extends StatelessWidget {
-  const DateANumberATotalOrder({
-    super.key,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'الخميس, 20 يونيو',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.black,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w400,
-                  ),
-            ),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                Text(
-                  '${'100'.tr} :',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Colors.black,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                      ),
-                ),
-                const SizedBox(width: 5),
-                Text(
-                  '#8728',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Colors.black,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                      ),
-                ),
-              ],
-            ),
-          ],
-        ),
-        const Spacer(),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              '${'45'.tr} : 102.70',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.black,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w300,
-                  ),
-            ),
-            const SizedBox(width: 4),
-            Image.asset(
-              "images/riyalsymbol_compressed.png",
-              height: 14,
-            ),
-          ],
         ),
       ],
     );

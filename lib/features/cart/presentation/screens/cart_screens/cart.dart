@@ -135,23 +135,25 @@ class _CartState extends State<Cart> {
                         SizedBox(height: boxSize.maxHeight * 0.03),
 
                         // 🟢 الفاتورة
-
                         FadeInUp(
                           duration: const Duration(milliseconds: 500),
-                          child: SizedBox(
-                            height: 48,
-                            child: IgnorePointer(
-                              ignoring: hasUnavailableProduct,
-                              child: Opacity(
-                                opacity: hasUnavailableProduct ? 0.6 : 1.0,
-                                child: ButtonOnCart(
-                                  width: boxSize.maxWidth * 0.80,
-                                  label: hasUnavailableProduct
-                                      ? '214'.tr
-                                      : '54'.tr,
-                                  onTap: () {
-                                    controller.plusIndexScreensCart();
-                                  },
+                          child: Center(
+                            // 👈 يوسّط البلوك كله أفقيًا
+                            child: SizedBox(
+                              height: 48,
+                              child: IgnorePointer(
+                                ignoring: hasUnavailableProduct,
+                                child: Opacity(
+                                  opacity: hasUnavailableProduct ? 0.6 : 1.0,
+                                  child: ButtonOnCart(
+                                    width: boxSize.maxWidth * 0.80,
+                                    label: hasUnavailableProduct
+                                        ? '214'.tr
+                                        : '54'.tr,
+                                    onTap: () {
+                                      controller.plusIndexScreensCart();
+                                    },
+                                  ),
                                 ),
                               ),
                             ),

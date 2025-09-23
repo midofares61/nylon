@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:nylon/core/function/status_request.dart';
-import 'package:nylon/core/routes/name_pages.dart';
 import 'package:nylon/core/theme/colors_app.dart';
 import 'package:nylon/core/widgets/login/fild_phone.dart';
 import 'package:nylon/core/widgets/logo_widget.dart';
-import 'package:nylon/features/cart/presentation/screens/cart_screens/verification_user.dart';
 import 'package:nylon/features/login/presentation/controller/controller_login.dart';
 
 import '../../../../core/widgets/primary_button.dart';
@@ -61,7 +59,7 @@ class SignIn extends StatelessWidget {
                               CustomFieldPhone(
                                 validators: (value) => null,
                                 controller: controller.cPhoneLogin,
-                                hint: '09209',
+                                hint: '59209',
                               ),
                               SizedBox(
                                 height: boxSize.maxHeight * 0.03,

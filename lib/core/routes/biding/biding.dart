@@ -7,51 +7,56 @@ import 'package:nylon/features/favorites/presentation/controller/controller_favo
 import 'package:nylon/features/home/presentation/controller/home_controller.dart';
 import 'package:nylon/features/login/presentation/controller/controller_login.dart';
 import 'package:nylon/features/notification/presentation/controller/controller_notification.dart';
+import 'package:nylon/core/utils/platform.dart';
 
 import '../../function/method_GPUD.dart';
 
-class BidingMethod implements Bindings{
+class BidingMethod implements Bindings {
   @override
   void dependencies() {
-    Get.put(Method(),permanent: true);
-    Get.put(ControllerNotifications(),permanent: true);
+    Get.put(Method(), permanent: true);
+    if (isMobile) {
+      // Get.put(ControllerNotifications(), permanent: true);
+    }
   }
 }
-class HomeBiding implements Bindings{
+
+class HomeBiding implements Bindings {
   @override
   void dependencies() {
     BidingMethod().dependencies();
     Get.put(ControllerHome());
     Get.put(ControllerCart());
     Get.put(ControllerFavorites());
-
   }
 }
-class ControllerLoginBiding implements Bindings{
+
+class ControllerLoginBiding implements Bindings {
   @override
   void dependencies() {
     BidingMethod().dependencies();
     Get.put(ControllerLogin());
   }
 }
-class ControllerCouponBiding implements Bindings{
+
+class ControllerCouponBiding implements Bindings {
   @override
   void dependencies() {
     Get.put(ControllerCoupon());
   }
 }
-class ControllerOneCategoryBiding implements Bindings{
+
+class ControllerOneCategoryBiding implements Bindings {
   @override
   void dependencies() {
     Get.put(ControllerOneCategory());
   }
 }
-class ControllerBalanceBiding implements Bindings{
+
+class ControllerBalanceBiding implements Bindings {
   @override
   void dependencies() {
     Get.put(ControllerBalance());
   }
 }
 //
-
-

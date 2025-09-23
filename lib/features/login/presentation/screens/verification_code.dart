@@ -6,11 +6,15 @@ import 'package:nylon/core/widgets/primary_button.dart';
 import 'package:nylon/features/login/presentation/controller/controller_login.dart';
 import 'package:otp_text_field/otp_field.dart';
 import 'package:otp_text_field/style.dart';
+// ده بيحتوي OTPTextField و OtpFieldController
 import '../../../../core/widgets/logo_widget.dart';
 
 class VerificationCode extends StatelessWidget {
   VerificationCode({super.key});
   final ControllerLogin _controller = Get.find();
+  // 👈 جديد: كونترولر لحقول الـ OTP عشان نوزّع الكود على الخانات
+  final OtpFieldController otpCtrl = OtpFieldController();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -44,6 +48,7 @@ class VerificationCode extends StatelessWidget {
                     Directionality(
                       textDirection: TextDirection.ltr,
                       child: OTPTextField(
+                        controller: otpCtrl, // 👈 مهم
                         outlineBorderRadius: 12,
                         length: 4,
                         width: MediaQuery.of(context).size.width * 0.85,
@@ -56,6 +61,34 @@ class VerificationCode extends StatelessWidget {
                         ),
                         textFieldAlignment: MainAxisAlignment.spaceAround,
                         fieldStyle: FieldStyle.box,
+                        keyboardType: TextInputType.number, // 👈 للتأكيد
+
+                        // 👇 توزيع الكود على الخانات لو اتلصق دفعة واحدة/من SMS
+                        onChanged: (text) {
+                          // لو المستخدم لزّق الكود كله في أول خانة أو النظام حطّه دفعة واحدة
+                          if (text.length > 1) {
+                            final clean =
+                                text.replaceAll(RegExp(r'[^0-9]'), '');
+                            final code = clean.length > 4
+                                ? clean.substring(0, 4)
+                                : clean;
+
+                            // نوزّع الأرقام على الخانات:
+                            otpCtrl.set(code.split(''));
+
+                            // لو اكتمل الطول، نفّذ التحقق مباشرة
+                            if (code.length == 4) {
+                              controller.inputCodeFUser = code;
+                              controller.update();
+                              controller.sendCodefromUserNew(code: code);
+                            }
+                          }
+
+                          // دي كانت عندك، سِبتها زي ما هي
+                          print(controller.cPhoneLogin.text);
+                          print('$text ===========================');
+                        },
+
                         onCompleted: (code) async {
                           controller.inputCodeFUser = code;
                           controller.update();
@@ -69,10 +102,6 @@ class VerificationCode extends StatelessWidget {
                           //     Get.offAllNamed(NamePages.pBottomBar);
                           //     controller_home_widget.onTapBottomBar(2);
                           //     });
-                        },
-                        onChanged: (text) {
-                          print(controller.cPhoneLogin.text);
-                          print('$text ===========================');
                         },
                       ),
                     ),

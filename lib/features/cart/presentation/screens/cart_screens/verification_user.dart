@@ -59,9 +59,7 @@ class _VerificationUserCartState extends State<VerificationUserCart> {
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
                             Text(
-                              'يرجى إدخال رقم هاتفك لتأكيد الطلب وإتمام عملية الشراء. '
-                              'إذا كنت مسجلاً من قبل، سنعرض بياناتك تلقائيًا. '
-                              ' وإذا لم يكن لديك حساب، يمكنك إنشاء حساب جديد، واضافة عنوان',
+                              'vericfy_page_text'.tr,
                               style: Theme.of(context)
                                   .textTheme
                                   .bodyMedium
@@ -73,7 +71,7 @@ class _VerificationUserCartState extends State<VerificationUserCart> {
                             const SizedBox(height: 50),
                             CustomFieldPhone(
                               controller: controller.cPhoneOnCart,
-                              hint: '09209',
+                              hint: '59209',
                               validators: validatePhone,
                             ),
                             if (controller.statusRequestSPhoneC ==
@@ -130,7 +128,7 @@ class _VerificationUserCartState extends State<VerificationUserCart> {
                                   ),
                                   const SizedBox(height: 15),
                                   Text(
-                                    "برجاء ادخال رمز التحقق ",
+                                    'code_active'.tr,
                                     style:
                                         Theme.of(context).textTheme.bodySmall,
                                   ),
@@ -188,7 +186,7 @@ class _VerificationUserCartState extends State<VerificationUserCart> {
                                   : ButtonOnCart(
                                       width: MediaQuery.of(context).size.width *
                                           0.80,
-                                      label: 'تأكيد',
+                                      label: 'confirm_text'.tr,
                                       onTap: () {
                                         controller.sendPhoneOnCart();
                                         //  ControllerCart _controllerCart = Get.find();

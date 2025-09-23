@@ -3,6 +3,10 @@ import java.io.FileInputStream
 
 plugins {
     id("com.android.application")
+    // START: FlutterFire Configuration
+    id("com.google.gms.google-services")
+    id("com.google.firebase.crashlytics")
+    // END: FlutterFire Configuration
     id("kotlin-android")
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -15,9 +19,10 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.nylonsa.app"
-    compileSdk = flutter.compileSdkVersion
-    // تجربة إصدار NDK محدد
-    ndkVersion = "25.1.8937393"
+
+    // مهم علشان الأخطاء اللي ظهرت
+    compileSdk = 35
+    ndkVersion = "27.0.12077973"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -30,13 +35,15 @@ android {
 
     defaultConfig {
         applicationId = "com.nylonsa.app"
-        minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        minSdk = 23
+        targetSdk = 35
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        
+
         ndk {
-            abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a"))
+            abiFilters.add("arm64-v8a")
+            abiFilters.add("armeabi-v7a")
+            abiFilters.add("x86_64")
         }
     }
 
@@ -48,21 +55,20 @@ android {
             storePassword = keystoreProperties["storePassword"] as String?
         }
     }
-    
+
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = false
             isShrinkResources = false
             isDebuggable = false
-            
-            // تعطيل debug symbol stripping تماماً
+
             ndk {
-                debugSymbolLevel = "FULL"
+                debugSymbolLevel = "NONE"
             }
         }
     }
-    
+
     packaging {
         jniLibs {
             useLegacyPackaging = true

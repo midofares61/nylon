@@ -490,7 +490,7 @@ class Products extends Productss {
 
   @override
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = Map<String, dynamic>();
+    final Map<String, dynamic> data = <String, dynamic>{};
     data['order_product_id'] = orderProductId;
     data['product_id'] = productId;
     data['name'] = name;

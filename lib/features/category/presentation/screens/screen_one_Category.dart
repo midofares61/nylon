@@ -23,33 +23,67 @@ class ViewOneCategory extends StatefulWidget {
 
 class _ViewOneCategoryState extends State<ViewOneCategory> {
   final ControllerOneCategory _controller = Get.find();
+  String? categoryId;
+  String? categoryTitle;
   // Store the selected sort value
 
-  Map<String, String> sorts = {
-    "p.sort_order-ASC": "الافتراضي",
-    "pd.name-ASC": "الإسم من أ - ي",
-    "pd.name-DESC": "الإسم من ي - أ",
-    "p.price-ASC": "حسب السعر (منخفض > مرتفع)",
-    "p.price-DESC": "حسب السعر (مرتفع > منخفض)",
-    "rating-DESC": "الأعلى تقييمًا",
-    "rating-ASC": "الأقل تقييمًا",
-    "p.model-ASC": "النوع (أ - ي)",
-    "p.model-DESC": "النوع (ي - أ)"
+// خريطة واحدة قيمها ديناميكية حسب اللغة الحالية
+  final Map<String, String> sorts = {
+    "p.sort_order-ASC": translate("الافتراضي", "Default")!,
+    "pd.name-ASC": translate("الإسم من أ - ي", "Name (A → Z)")!,
+    "pd.name-DESC": translate("الإسم من ي - أ", "Name (Z → A)")!,
+    "p.price-ASC":
+        translate("حسب السعر (منخفض > مرتفع)", "Price (Low → High)")!,
+    "p.price-DESC":
+        translate("حسب السعر (مرتفع > منخفض)", "Price (High → Low)")!,
+    "rating-DESC": translate("الأعلى تقييمًا", "Rating (High → Low)")!,
+    "rating-ASC": translate("الأقل تقييمًا", "Rating (Low → High)")!,
+    "p.model-ASC": translate("النوع (أ - ي)", "Model (A → Z)")!,
+    "p.model-DESC": translate("النوع (ي - أ)", "Model (Z → A)")!,
   };
+
+  @override
+  void initState() {
+    super.initState();
+
+    final args = Get.arguments;
+
+    if (args == null || args['category_id'] == null) {
+      print("❌ Get.arguments or category_id is null");
+      // تقدر تظهر رسالة أو ترجع للشاشة السابقة
+      return;
+    }
+
+    categoryId = args['category_id'];
+    categoryTitle = args['title'] ?? '';
+
+    _controller.categoryTitle = categoryTitle;
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: customAppBar(
-          label: translate(
-              _controller.category!.title!, _controller.category!.title!)!,
-          isBack: true,
-          onTap: () {
-            ControllerHomeWidget controllerHomeWidget = Get.find();
-            Get.offNamed(NamePages.pBottomBar);
-            controllerHomeWidget.onTapBottomBar(2);
-          }),
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(kToolbarHeight),
+        child: GetBuilder<ControllerOneCategory>(
+          builder: (c) {
+            final safeTitle = (c.categoryTitle?.trim().isNotEmpty == true)
+                ? c.categoryTitle!.trim()
+                : (categoryTitle ?? ''); // fallback لو لسه مفيش عنوان
+
+            return customAppBar(
+              label: translate(safeTitle, safeTitle)!,
+              isBack: true,
+              onTap: () {
+                ControllerHomeWidget controllerHomeWidget = Get.find();
+                Get.offNamed(NamePages.pBottomBar);
+                controllerHomeWidget.onTapBottomBar(2);
+              },
+            );
+          },
+        ),
+      ),
       body: Container(
         padding: const EdgeInsets.all(12),
         width: MediaQuery.of(context).size.width,
@@ -57,234 +91,238 @@ class _ViewOneCategoryState extends State<ViewOneCategory> {
         child: LayoutBuilder(
           builder: (context, boxSize) {
             return GetBuilder<ControllerOneCategory>(
-                init: ControllerOneCategory(),
+                // 🚫 تم إزالة init: ControllerOneCategory() عشان ما ينشئ كونترولر جديد بدون باراميترز
                 builder: (controller) {
-                  return controller.statusRequestOneCag == StatusRequest.empty
-                      ? const Center(
-                          child: Text('لاتوجد منتجات لعرضها'),
-                        )
-                      : HandlingDataView(
-                          statusRequest: controller.statusRequestOneCag!,
-                          widget: GetBuilder<ControllerOneCategory>(
-                              builder: (controller) {
-                            return ListView(
-                              // physics: const NeverScrollableScrollPhysics(),
-                              children: [
-                                Container(
-                                    width: boxSize.maxWidth,
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius:
-                                            BorderRadius.circular(12)),
+              return controller.statusRequestOneCag == StatusRequest.empty
+                  ? const Center(
+                      child: Text('لاتوجد منتجات لعرضها'),
+                    )
+                  : HandlingDataView(
+                      statusRequest: controller.statusRequestOneCag ??
+                          StatusRequest.loading,
+                      widget: GetBuilder<ControllerOneCategory>(
+                          // سيبنا الـ GetBuilder التاني زي ما هو بس أضفنا حراسة null
+                          builder: (controller) {
+                        final totalProductsText =
+                            controller.oneCategory?.totalProducts?.toString() ??
+                                '0';
+                        final productsList =
+                            controller.oneCategory?.products ?? <Products>[];
+
+                        return ListView(
+                          // physics: const NeverScrollableScrollPhysics(),
+                          children: [
+                            Container(
+                              width: boxSize.maxWidth,
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  // اليسار: العنوان + العدّاد
+                                  Expanded(
+                                    flex: 2,
                                     child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
+                                      mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Expanded(
-                                          flex: 2,
-                                          child: Container(
-                                            child: Row(
-                                              children: [
-                                                Text(
-                                                  controller.category!.title!,
-                                                  style: Theme.of(context)
-                                                      .textTheme
-                                                      .bodyMedium
-                                                      ?.copyWith(
-                                                        color: Colors.black,
-                                                        overflow: TextOverflow
-                                                            .ellipsis,
-                                                      ),
-                                                  maxLines: 2,
-                                                ),
-                                                Text(
-                                                  '- ${controller.oneCategory!.totalProducts} ${"204".tr}',
-                                                  style: Theme.of(context)
-                                                      .textTheme
-                                                      .bodySmall
-                                                      ?.copyWith(
-                                                          color:
-                                                              Colors.black45),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                        const Spacer(),
-                                        Expanded(
-                                          child: Container(
-                                              child: Text(
-                                            sorts[controller.selectedSort] ??
-                                                'الافتراضي',
+                                        Flexible(
+                                          child: Text(
+                                            controller.categoryTitle ?? '',
+                                            maxLines: 1,
+                                            softWrap: false,
+                                            overflow: TextOverflow.ellipsis,
                                             style: Theme.of(context)
                                                 .textTheme
-                                                .bodySmall,
-                                            overflow: TextOverflow.ellipsis,
-                                            maxLines: 1,
-                                          )),
-                                        ),
-                                        PopupMenuButton<String>(
-                                          padding: const EdgeInsets.all(0),
-                                          color: Colors.white,
-                                          shadowColor: AppColors.primaryColor,
-                                          icon: Icon(Icons.swap_vert,
-                                              color: AppColors.textColor1,
-                                              size: 27),
-                                          onSelected: (String value) {
-                                            controller.onSelctSort(value);
-
-                                            // _controller.getOneCategory();
-                                            //print('Selected sort: $selectedSort');
-                                          },
-                                          itemBuilder: (BuildContext context) {
-                                            return sorts.entries.map((entry) {
-                                              return PopupMenuItem<String>(
-                                                value: entry.key,
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        horizontal: 8),
-                                                child: Text(
-                                                  entry.value,
-                                                  style: Theme.of(context)
-                                                      .textTheme
-                                                      .bodySmall,
+                                                .bodyMedium
+                                                ?.copyWith(
+                                                  color: Colors.black,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
                                                 ),
-                                              );
-                                            }).toList();
-                                          },
-                                        ),
-                                      ],
-                                    )),
-
-                                // Container(
-                                //   width: boxSize.maxWidth,
-                                //   height: 48,
-                                //   padding:const  EdgeInsets.all(8),
-                                //   margin:const EdgeInsets.all(8),
-                                //   decoration: BoxDecoration(
-                                //       color: Colors.white,
-                                //     borderRadius: BorderRadius.circular(12)
-                                //   ),
-                                //   child: Row(
-                                //     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                //     children: [
-                                //       Container(
-                                //         margin:const  EdgeInsets.symmetric(horizontal: 4),
-                                //         child: Row(
-                                //           children: [
-                                //             Text('63'.tr,style: Theme.of(context).textTheme.headlineSmall,),
-                                //           const   SizedBox(width: 7,),
-                                //             SvgPicture.asset('images/sort.svg')
-                                //           ],
-                                //         ),
-                                //       ),
-                                //       Container(
-                                //         width: 1,
-                                //         height: 48,
-                                //         color: Colors.black38,
-                                //       ),
-                                //       Container(
-                                //         margin:const  EdgeInsets.symmetric(horizontal: 4),
-                                //         child: Row(
-                                //           children: [
-                                //             Text('64'.tr,style: Theme.of(context).textTheme.headlineSmall,),
-                                //             const   SizedBox(width: 7,),
-                                //             Icon(Icons.swap_vert,color: AppColors.textColor1,size: 27,)
-                                //           ],
-                                //         ),
-                                //       ),
-                                //       // Container(
-                                //       //   width: 1,
-                                //       //   height: 48,
-                                //       //   color: Colors.black38,
-                                //       // ),
-                                //       // Container(
-                                //       //   margin:const  EdgeInsets.symmetric(horizontal: 4),
-                                //       //   child: Row(
-                                //       //     children: [
-                                //       //       Text('65'.tr,style: Theme.of(context).textTheme.headlineSmall,),
-                                //       //       const   SizedBox(width: 7),
-                                //       //       Icon(Icons.arrow_drop_down,color: AppColors.textColor1,size: 27,)
-                                //       //     ],
-                                //       //   ),
-                                //       // ),
-
-                                //     ],
-                                //   ),
-                                // ),
-
-                                SizedBox(
-                                  height: boxSize.maxHeight * 0.02,
-                                ),
-                                //  Container(
-                                //   child: Text(_controller.oneCategory!.description!,
-
-                                // style: Theme.of(context).textTheme.bodyMedium,),
-                                // ),
-                                //  SizedBox(height: boxSize.maxHeight*0.02,),
-                                SizedBox(
-                                  height: boxSize.maxHeight * 0.90,
-                                  child: Stack(
-                                    children: [
-                                      GridView.builder(
-                                        padding:
-                                            const EdgeInsets.only(bottom: 20),
-                                        controller: controller.scrollController,
-                                        gridDelegate:
-                                            const SliverGridDelegateWithFixedCrossAxisCount(
-                                          crossAxisCount: 2,
-                                          mainAxisSpacing: 20,
-                                          crossAxisSpacing: 20,
-                                          childAspectRatio: 183 / 286,
-                                        ),
-                                        itemCount: controller
-                                            .oneCategory!.products!.length,
-                                        itemBuilder: (context, i) {
-                                          return ViewProductsOnCatg(
-                                            products: controller
-                                                .oneCategory!.products![i],
-                                          );
-                                        },
-                                      ),
-                                      if (controller.statusRequestgetMoreCatg ==
-                                          StatusRequest.loading)
-                                        Positioned(
-                                          bottom:
-                                              10, // زيادة المسافة بين المؤشر والمنتج الأخير
-                                          left: 0,
-                                          right: 0,
-                                          child: Column(
-                                            children: [
-                                              Center(
-                                                child: Padding(
-                                                  padding: const EdgeInsets
-                                                      .only(
-                                                      top: 20,
-                                                      bottom:
-                                                          20), // المسافة العلوية
-                                                  child:
-                                                      CircularProgressIndicator(
-                                                    color:
-                                                        AppColors.primaryColor,
-                                                  ),
-                                                ),
-                                              ),
-                                              // Text('جاري التحميل '),
-                                            ],
                                           ),
                                         ),
-                                    ],
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          '- ${controller.oneCategory?.totalProducts ?? '0'} ${"204".tr}',
+                                          maxLines: 1,
+                                          softWrap: false,
+                                          overflow: TextOverflow.fade,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall
+                                              ?.copyWith(color: Colors.black45),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ],
-                            );
-                          }),
-                          onRefresh: () {
-                            // _controller.getOneCategory(idCategory: idCategory);
-                          },
+
+                                  // بدل Spacer بـ مسافة بسيطة
+                                  const SizedBox(width: 8),
+
+                                  // اليمين: نص الفرز + زر القائمة
+                                  Flexible(
+                                    child: Text(
+                                      sorts[controller.selectedSort] ??
+                                          'الافتراضي',
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      overflow: TextOverflow.ellipsis,
+                                      style:
+                                          Theme.of(context).textTheme.bodySmall,
+                                    ),
+                                  ),
+                                  PopupMenuButton<String>(
+                                    padding: EdgeInsets.zero,
+                                    color: Colors.white,
+                                    shadowColor: AppColors.primaryColor,
+                                    icon: Icon(Icons.swap_vert,
+                                        color: AppColors.textColor1, size: 27),
+                                    onSelected: (value) =>
+                                        controller.onSelctSort(value),
+                                    itemBuilder: (context) =>
+                                        sorts.entries.map((entry) {
+                                      return PopupMenuItem<String>(
+                                        value: entry.key,
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 8),
+                                        child: Text(entry.value,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall),
+                                      );
+                                    }).toList(),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            // Container(
+                            //   width: boxSize.maxWidth,
+                            //   height: 48,
+                            //   padding:const  EdgeInsets.all(8),
+                            //   margin:const EdgeInsets.all(8),
+                            //   decoration: BoxDecoration(
+                            //       color: Colors.white,
+                            //     borderRadius: BorderRadius.circular(12)
+                            //   ),
+                            //   child: Row(
+                            //     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            //     children: [
+                            //       Container(
+                            //         margin:const  EdgeInsets.symmetric(horizontal: 4),
+                            //         child: Row(
+                            //           children: [
+                            //             Text('63'.tr,style: Theme.of(context).textTheme.headlineSmall,),
+                            //           const   SizedBox(width: 7,),
+                            //             SvgPicture.asset('images/sort.svg')
+                            //           ],
+                            //         ),
+                            //       ),
+                            //       Container(
+                            //         width: 1,
+                            //         height: 48,
+                            //         color: Colors.black38,
+                            //       ),
+                            //       Container(
+                            //         margin:const  EdgeInsets.symmetric(horizontal: 4),
+                            //         child: Row(
+                            //           children: [
+                            //             Text('64'.tr,style: Theme.of(context).textTheme.headlineSmall,),
+                            //             const   SizedBox(width: 7,),
+                            //             Icon(Icons.swap_vert,color: AppColors.textColor1,size: 27,)
+                            //           ],
+                            //         ),
+                            //       ),
+                            //       // Container(
+                            //       //   width: 1,
+                            //       //   height: 48,
+                            //       //   color: Colors.black38,
+                            //       // ),
+                            //       // Container(
+                            //       //   margin:const  EdgeInsets.symmetric(horizontal: 4),
+                            //       //   child: Row(
+                            //       //     children: [
+                            //       //       Text('65'.tr,style: Theme.of(context).textTheme.headlineSmall,),
+                            //       //       const   SizedBox(width: 7),
+                            //       //       Icon(Icons.arrow_drop_down,color: AppColors.textColor1,size: 27,)
+                            //       //     ],
+                            //       //   ),
+                            //       // ),
+
+                            //     ],
+                            //   ),
+                            // ),
+
+                            SizedBox(
+                              height: boxSize.maxHeight * 0.02,
+                            ),
+                            //  Container(
+                            //   child: Text(_controller.oneCategory!.description!,
+
+                            // style: Theme.of(context).textTheme.bodyMedium,),
+                            // ),
+                            //  SizedBox(height: boxSize.maxHeight*0.02,),
+                            SizedBox(
+                              height: boxSize.maxHeight * 0.90,
+                              child: Stack(
+                                children: [
+                                  GridView.builder(
+                                    padding: const EdgeInsets.only(bottom: 20),
+                                    controller: controller.scrollController,
+                                    gridDelegate:
+                                        const SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: 2,
+                                      mainAxisSpacing: 20,
+                                      crossAxisSpacing: 20,
+                                      childAspectRatio: 183 / 286,
+                                    ),
+                                    // ✅ آمنة ضد الـ null
+                                    itemCount: productsList.length,
+                                    itemBuilder: (context, i) {
+                                      return ViewProductsOnCatg(
+                                        products: productsList[i],
+                                      );
+                                    },
+                                  ),
+                                  if (controller.statusRequestgetMoreCatg ==
+                                      StatusRequest.loading)
+                                    Positioned(
+                                      bottom:
+                                          10, // زيادة المسافة بين المؤشر والمنتج الأخير
+                                      left: 0,
+                                      right: 0,
+                                      child: Column(
+                                        children: [
+                                          Center(
+                                            child: Padding(
+                                              padding: const EdgeInsets.only(
+                                                  top: 20,
+                                                  bottom:
+                                                      20), // المسافة العلوية
+                                              child: CircularProgressIndicator(
+                                                color: AppColors.primaryColor,
+                                              ),
+                                            ),
+                                          ),
+                                          // Text('جاري التحميل '),
+                                        ],
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
                         );
-                });
+                      }),
+                      onRefresh: () {
+                        _controller.getOneCategory(id: categoryId!);
+                      },
+                    );
+            });
           },
         ),
       ),
@@ -298,6 +336,16 @@ class ViewProductsOnCatg extends StatelessWidget {
     super.key,
     required this.products,
   });
+
+  double _safeRating(dynamic r) {
+    if (r == null) return 0.0;
+    if (r is num) return r.toDouble();
+    // أحيانًا الAPI بيرجع false في بعض اللغات — نخليه 0
+    if (r is bool) return 0.0;
+    // لو String وجي رقم
+    final parsed = double.tryParse(r.toString());
+    return parsed ?? 0.0;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -360,54 +408,108 @@ class ViewProductsOnCatg extends StatelessWidget {
                         textAlign: TextAlign.center,
                       ),
                     ),
+                    // ✅ تقييم آمن ضد null وأنواع مختلفة
                     StarRatingWidget(
-                      rating: products.rating!.toDouble(),
+                      rating: _safeRating(products.rating),
                     ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              formatPrice(products.price),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(
-                                    color: AppColors.primaryColor,
-                                    fontSize: 12,
-                                  ),
-                            ),
-                            const SizedBox(width: 4),
-                            Image.asset("images/riyalsymbol_compressed.png",
-                                height: 12),
-                          ],
-                        ),
-                        if (products.special != null && products.special != 0)
-                          Row(
+                    // === PRICE BLOCK START (REPLACE THIS WHOLE Builder) ===
+                    Builder(
+                      builder: (context) {
+                        // 👈 حجم الخط الأساسي
+                        final baseFont =
+                            Theme.of(context).textTheme.bodySmall?.fontSize ??
+                                12;
+
+                        final double? p =
+                            parsePrice(products.price); // ممكن تكون 0 أو null
+                        final double? s = parsePrice(
+                            products.special); // أحيانًا بتيجي كنص فيه HTML
+
+                        // نعتبر القيمة صالحة فقط لو > 0
+                        final double? pv = (p != null && p > 0) ? p : null;
+                        final double? sv = (s != null && s > 0) ? s : null;
+
+                        // ويدجت لعرض السعر + أيقونة SAR
+                        Widget priceChip(
+                          double val, {
+                          required Color color,
+                          bool strike = false,
+                          double? fontSize, // 👈 نقدر نمرر حجم خط مختلف
+                        }) {
+                          return Row(
                             children: [
                               Text(
-                                formatPrice(products.special),
+                                formatPrice(val),
                                 style: Theme.of(context)
                                     .textTheme
                                     .bodySmall
                                     ?.copyWith(
-                                      color: Colors.black45,
-                                      fontSize: 12,
-                                      decoration: TextDecoration.lineThrough,
-                                      decorationStyle:
-                                          TextDecorationStyle.solid,
-                                      decorationThickness: 1.5,
-                                      decorationColor: Colors.black,
+                                      color: color,
+                                      fontSize: fontSize ?? baseFont,
+                                      decoration: strike
+                                          ? TextDecoration.lineThrough
+                                          : null,
+                                      decorationStyle: strike
+                                          ? TextDecorationStyle.solid
+                                          : null,
+                                      decorationThickness: strike ? 1.5 : null,
                                     ),
                               ),
                               const SizedBox(width: 4),
                               Image.asset("images/riyalsymbol_compressed.png",
                                   height: 12),
                             ],
-                          ),
-                      ],
+                          );
+                        }
+
+                        // لا توجد أسعار صالحة
+                        if (pv == null && sv == null) {
+                          return const SizedBox.shrink();
+                        }
+
+                        // حالة يوجد سعر واحد فقط -> هو السعر الحالي
+                        if (pv != null && sv == null) {
+                          return Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              priceChip(pv,
+                                  color: AppColors.primaryColor,
+                                  fontSize: baseFont)
+                            ],
+                          );
+                        }
+                        if (sv != null && pv == null) {
+                          return Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              priceChip(sv,
+                                  color: AppColors.primaryColor,
+                                  fontSize: baseFont)
+                            ],
+                          );
+                        }
+
+                        // حالة يوجد سعرين: الأقل هو الحالي (لون البراند)، الأعلى قديم ومشطوب وأكبر شوية
+                        final double low = (pv! < sv!) ? pv : sv;
+                        final double high = (pv > sv) ? pv : sv;
+
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            priceChip(low,
+                                color: AppColors.primaryColor,
+                                fontSize: baseFont), // الحالي
+                            priceChip(high,
+                                color: Colors.black45,
+                                strike: true,
+                                fontSize:
+                                    baseFont + 2), // الكبير (مشطوب) أكبر شوية
+                          ],
+                        );
+                      },
                     ),
+// === PRICE BLOCK END ===
+
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -461,28 +563,32 @@ class ViewProductsOnCatg extends StatelessWidget {
   }
 }
 
-String formatPrice(dynamic price) {
-  // تحويل السعر إلى double
-  double formattedPrice = price is int ? price.toDouble() : price;
-
-  // تحويل السعر إلى نص وحذف الأصفار الزائدة
-  String priceString = formattedPrice.toString();
-
-  // التحقق إذا كان السعر يحتوي على كسور
-  if (priceString.contains('.')) {
-    // تقسيم الرقم إلى الأرقام قبل وبعد العلامة العشرية
-    List<String> parts = priceString.split('.');
-
-    // إذا كان الجزء بعد العلامة العشرية يحتوي على أكثر من رقمين، قم بقصه
-    if (parts[1].length > 2) {
-      // أخذ أول رقمين بعد العلامة العشرية
-      parts[1] = parts[1].substring(0, 2);
-    }
-
-    // إعادة تجميع الرقم بعد إزالة الكسور الزائدة
-    return '${parts[0]}.${parts[1]}';
+/// تحوّل أي قيمة سعر (num/bool/String مع HTML) إلى رقم.
+/// ترجع null لو مفيش رقم صالح.
+double? parsePrice(dynamic v) {
+  if (v == null) return null;
+  if (v is num) return v.toDouble();
+  if (v is bool) return null; // أحيانًا بتيجي false
+  if (v is String) {
+    // نشيل الفواصل ونستخرج أول رقم (يدعم "12.34" داخل HTML)
+    final cleaned = v.replaceAll(',', '');
+    final m = RegExp(r'(\d+(?:\.\d+)?)').firstMatch(cleaned);
+    if (m != null) return double.tryParse(m.group(1)!);
   }
+  return null;
+}
 
-  // إذا لم يحتوي السعر على كسور، يتم إرجاعه كـ double برقمين عشريين
-  return formattedPrice.toStringAsFixed(2);
+/// تهيئة الرقم لنص مناسب (حد أقصى خانتين عشريتين، مع قص الأصفار الزيادة).
+String formatPrice(dynamic price) {
+  double? numeric = parsePrice(price);
+  numeric ??= 0.0;
+
+  String s = numeric.toString();
+  if (s.contains('.')) {
+    final parts = s.split('.');
+    final frac = (parts[1].length > 2) ? parts[1].substring(0, 2) : parts[1];
+    final trimmedFrac = frac.replaceFirst(RegExp(r'0+$'), '');
+    return trimmedFrac.isEmpty ? parts[0] : '${parts[0]}.$trimmedFrac';
+  }
+  return numeric.toStringAsFixed(2);
 }

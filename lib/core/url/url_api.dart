@@ -210,4 +210,5 @@ class AppApi {
       '$baseUrl2/myfatoorah/checkOrderBuyOrNo&order_id=';
   static const String deleteCustomer =
       '$baseUrl2/customer/deleteCustomerData&api_token=';
+  static const String serachProduct = '$baseUrl2/product/search&api_token=';
 }

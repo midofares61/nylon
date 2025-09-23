@@ -5,10 +5,7 @@ import 'package:nylon/core/theme/colors_app.dart';
 import 'package:nylon/features/coupon/presentation/screens/widgets/container_copy_past_text.dart';
 import 'package:nylon/features/payment/data/models/payment_model.dart';
 import 'package:nylon/features/payment/presentation/controller/controller_payment.dart';
-import 'package:nylon/features/payment/presentation/screens/widgets/Payment_card_fild.dart';
-import 'package:nylon/features/payment/presentation/screens/widgets/payment_Image.dart';
 import 'package:nylon/features/payment/presentation/screens/widgets/payment_placeholder_icon.dart';
-import 'package:nylon/features/cart/presentation/controller/controller_cart.dart';
 
 // ignore: must_be_immutable
 class ContainerPaymentData extends StatelessWidget {
@@ -82,12 +79,12 @@ class ContainerPaymentData extends StatelessWidget {
               );
 
               if (Get.isSnackbarOpen) Get.closeCurrentSnackbar();
-              Get.snackbar(
-                '212'.tr, // "جاري التحديث"
-                '213'.tr, // "يتم تحديث الفاتورة..."
-                snackPosition: SnackPosition.TOP,
-                duration: const Duration(seconds: 1),
-              );
+              // Get.snackbar(
+              //   '212'.tr, // "جاري التحديث"
+              //   '213'.tr, // "يتم تحديث الفاتورة..."
+              //   snackPosition: SnackPosition.TOP,
+              //   duration: const Duration(seconds: 1),
+              // );
             }
           },
           child: Container(

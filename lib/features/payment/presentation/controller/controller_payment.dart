@@ -27,7 +27,6 @@ import 'package:nylon/features/cart/presentation/controller/controller_cart.dart
 import 'package:nylon/features/profile/data/models/address_list_model.dart';
 import 'package:nylon/features/profile/data/data_sources/profile_data_source.dart';
 import 'package:http/http.dart' as http;
-import 'package:url_launcher/url_launcher.dart';
 import 'package:nylon/core/services/services.dart';
 
 abstract class PaymentController extends GetxController {
@@ -149,7 +148,6 @@ class ControllerPayment extends PaymentController {
       }
     } catch (e) {
       print("❌ Exception in addOrderBalance: $e");
-      showSnackBar("خطأ في الإتصال بالسيرفر");
       return null;
     }
   }
@@ -448,13 +446,13 @@ class ControllerPayment extends PaymentController {
                 'Selected payment successfully. Order ID: ${selectPaymentModel!.orderId}');
             statusRequestSelectPayment = StatusRequest.success;
 
-            Get.snackbar(
-              '211'.tr, // النص المترجم
-              '',
-              snackPosition: SnackPosition.BOTTOM,
-              duration: const Duration(seconds: 1),
-              showProgressIndicator: true,
-            );
+            // Get.snackbar(
+            //   '211'.tr, // النص المترجم
+            //   '',
+            //   snackPosition: SnackPosition.BOTTOM,
+            //   duration: const Duration(seconds: 1),
+            //   showProgressIndicator: true,
+            // );
 
             // 🟢 تأخير بعد النجاح
             await Future.delayed(const Duration(milliseconds: 700));
@@ -951,12 +949,12 @@ class ControllerPayment extends PaymentController {
           print("✅ fastCheckout success: ${jsonData["success"]}");
           Get.snackbar("نجاح", jsonData["success"],
               snackPosition: SnackPosition.BOTTOM,
-              duration: Duration(seconds: 2));
+              duration: const Duration(seconds: 2));
         } else if (jsonData.containsKey("error")) {
           print("🚨 fastCheckout returned error: ${jsonData["error"]}");
           Get.snackbar("خطأ", jsonData["error"],
               snackPosition: SnackPosition.BOTTOM,
-              duration: Duration(seconds: 2));
+              duration: const Duration(seconds: 2));
         } else {
           print("⚠️ Unexpected response structure: $jsonData");
         }
