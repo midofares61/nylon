@@ -32,7 +32,7 @@ class OrderConfirmation extends StatelessWidget {
             return GetBuilder<ControllerCart>(
               id: "cartProducts",
               builder: (cart) {
-                return (cart.cartModel.products?.isNotEmpty ?? false)
+                return (cart.cartModel.value?.products?.isNotEmpty ?? false)
                     ? ListView(
                         children: [
                           Container(
@@ -43,10 +43,10 @@ class OrderConfirmation extends StatelessWidget {
                               physics: const NeverScrollableScrollPhysics(),
                               separatorBuilder: (context, i) =>
                                   SizedBox(height: boxSize.maxHeight * 0.01),
-                              itemCount: cart.cartModel.products!.length,
+                              itemCount: cart.cartModel.value?.products?.length ?? 0,
                               itemBuilder: (context, i) {
                                 return ContainerProductCart(
-                                  products: cart.cartModel.products![i],
+                                  products: cart.cartModel.value!.products![i],
                                   onCart: false,
                                 );
                               },
@@ -196,13 +196,13 @@ class OrderConfirmation extends StatelessWidget {
                             child: ListView.separated(
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
-                              itemCount: cart.cartModel.totals?.length ?? 0,
+                              itemCount: cart.cartModel.value?.totals?.length ?? 0,
                               separatorBuilder: (context, i) =>
                                   SizedBox(height: boxSize.maxHeight * 0.01),
                               itemBuilder: (context, i) {
                                 return invoiceRow(
-                                  title: cart.cartModel.totals![i].title!,
-                                  price: cart.cartModel.totals![i].text!,
+                                  title: cart.cartModel.value!.totals![i].title!,
+                                  priceWidget: Text(cart.cartModel.value!.totals![i].text!),
                                 );
                               },
                             ),

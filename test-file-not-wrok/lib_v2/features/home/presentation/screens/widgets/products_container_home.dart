@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:nylon/core/services/services.dart';
 import 'package:nylon/core/widgets/cached_network_image.dart';
-import 'package:nylon/features/home/data/models/mobile_featured.dart';
+import '../../../data/models/mobile_featured.dart';
 import 'package:nylon/features/cart/presentation/screens/widgets/icon_add_cart.dart';
 import 'package:nylon/features/favorites/presentation/screens/widgets/icon_add_favorite.dart';
 

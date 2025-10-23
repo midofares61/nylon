@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:nylon/core/routes/name_pages.dart';
 
-import 'package:nylon/features/home/data/models/mobile_featured.dart';
-import 'package:nylon/features/home/presentation/screens/widgets/products_container_home.dart';
-import 'package:nylon/features/home/presentation/screens/widgets/widget_see_all.dart';
+import '../../../data/models/mobile_featured.dart';
+import 'products_container_home.dart';
+import 'widget_see_all.dart';
 
 // ignore: must_be_immutable
 class ProductsListOnHome extends StatelessWidget {

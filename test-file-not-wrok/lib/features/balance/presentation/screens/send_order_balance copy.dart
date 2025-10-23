@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:nylon/core/function/hindling_data_view.dart';
 import 'package:nylon/core/function/status_request.dart';
+import 'package:nylon/core/services/services.dart';
 import 'package:nylon/core/theme/colors_app.dart';
 import 'package:nylon/core/widgets/address/fild_addess.dart';
 import 'package:nylon/core/widgets/cached_network_image.dart';
@@ -27,13 +28,14 @@ class SendOrderBalance extends StatefulWidget {
 
 class _SendOrderBalanceState extends State<SendOrderBalance> {
   final ControllerBalance _controller = Get.find();
+  final MyServices _myServices = Get.find();
   @override
   void initState() {
     super.initState();
-    final customerId = _controller.customerId;
+    final customerId = _myServices.sharedPreferences.getString("UserId") ?? "";
     print("🚀 from SendOrderBalance: customerId = $customerId");
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await _controller.getPayment(customerId);
+      await _controller.getPayment();
       print(_controller.paymentsDataList.map((e) => e.code));
     });
   }
@@ -94,7 +96,7 @@ class _SendOrderBalanceState extends State<SendOrderBalance> {
                             width: MediaQuery.of(context).size.width * 0.80,
                             label: '36'.tr,
                             onTap: () async {
-                              if (_controller.selectCodePayment.isEmpty) {
+                              if (_controller.selectCodePayment!.isEmpty) {
                                 Get.snackbar(
                                     "تنبيه", "الرجاء اختيار وسيلة دفع أولاً",
                                     snackPosition: SnackPosition.BOTTOM,
@@ -124,7 +126,7 @@ class _SendOrderBalanceState extends State<SendOrderBalance> {
                               }
 
                               await _controller.selectPayment(
-                                paymentCode: _controller.selectCodePayment,
+                                paymentCode: _controller.selectCodePayment!,
                               );
 
                               if (_controller.selectCodePayment ==

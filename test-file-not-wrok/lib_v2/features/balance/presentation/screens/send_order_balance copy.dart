@@ -31,10 +31,8 @@ class _SendOrderBalanceState extends State<SendOrderBalance> {
   @override
   void initState() {
     super.initState();
-    final customerId = _controller.customerId;
-    print("🚀 from SendOrderBalance: customerId = $customerId");
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await _controller.getPayment(customerId);
+      await _controller.getPayment();
       print(_controller.paymentsDataList.map((e) => e.code));
     });
   }
@@ -95,7 +93,7 @@ class _SendOrderBalanceState extends State<SendOrderBalance> {
                             width: MediaQuery.of(context).size.width * 0.80,
                             label: '36'.tr,
                             onTap: () async {
-                              if (_controller.selectCodePayment.isEmpty) {
+                              if (_controller.selectCodePayment!.isEmpty) {
                                 Get.snackbar(
                                     "تنبيه", "الرجاء اختيار وسيلة دفع أولاً",
                                     snackPosition: SnackPosition.BOTTOM,
@@ -125,7 +123,7 @@ class _SendOrderBalanceState extends State<SendOrderBalance> {
                               }
 
                               await _controller.selectPayment(
-                                paymentCode: _controller.selectCodePayment,
+                                paymentCode: _controller.selectCodePayment!,
                               );
 
                               if (_controller.selectCodePayment ==

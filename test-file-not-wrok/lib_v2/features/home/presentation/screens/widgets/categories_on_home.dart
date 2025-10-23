@@ -5,7 +5,7 @@ import 'package:nylon/core/languages/function_string.dart';
 import 'package:nylon/core/routes/name_pages.dart';
 import 'package:nylon/core/theme/colors_app.dart';
 import 'package:nylon/features/category/presentation/controller/controller_category.dart';
-import 'package:nylon/features/home/data/models/category_menu.dart';
+import '../../../data/models/category_menu.dart';
 
 // ignore: must_be_immutable
 class CategoriesOnHome extends StatelessWidget {

@@ -2,10 +2,10 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter/foundation.dart';
 
 class NylonHttpFileService extends HttpFileService {
-  const NylonHttpFileService();
+  NylonHttpFileService();
 
   @override
-  Future<HttpGetResponse> get(String url, {Map<String, String>? headers}) {
+  Future<FileServiceResponse> get(String url, {Map<String, String>? headers}) {
     // نحدد Accept لامتدادات مدعومة (ابعِد عن AVIF/HEIC)
     final merged = {
       'Accept': 'image/webp,image/jpeg,image/png;q=0.9,*/*;q=0.1',
@@ -31,7 +31,7 @@ class NylonCacheManager extends CacheManager {
             key,
             stalePeriod: const Duration(days: 7),
             maxNrOfCacheObjects: 200,
-            fileService: const NylonHttpFileService(),
+            fileService: NylonHttpFileService(),
           ),
         );
 }

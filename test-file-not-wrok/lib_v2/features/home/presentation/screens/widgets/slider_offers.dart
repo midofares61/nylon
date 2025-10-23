@@ -2,7 +2,7 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:nylon/core/widgets/cached_network_image.dart';
-import 'package:nylon/features/home/data/models/mobile_slider.dart';
+import '../../../data/models/mobile_slider.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 import '../../../../../controller/home/controller_home_widget.dart';

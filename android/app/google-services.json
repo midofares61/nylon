@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "998368370881",
+    "project_id": "naylon-ccbf2",
+    "storage_bucket": "naylon-ccbf2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:998368370881:android:22f1434a4d8fc65ab37440",
+        "android_client_info": {
+          "package_name": "com.nylonsa.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCj68gmDTAxIEOas-bdNgqKIvnAUErPcUI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

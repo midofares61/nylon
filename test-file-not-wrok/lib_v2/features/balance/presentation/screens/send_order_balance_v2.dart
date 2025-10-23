@@ -15,7 +15,7 @@ import 'package:nylon/features/balance/presentation/controller/controller_balanc
 import 'package:nylon/features/cart/presentation/screens/widgets/button_on_cart.dart';
 import 'package:nylon/features/cart/presentation/screens/widgets/row_invoice.dart';
 import 'package:nylon/features/payment/data/models/payment_model.dart';
-import 'package:nylon/features/payment/presentation/controller/controller_payment.dart';
+import 'package:nylon/features/payment/presentation/controller/controller_payment_v2.dart';
 import 'package:nylon/features/payment/presentation/screens/widgets/Payment_card_fild.dart';
 import 'package:nylon/features/payment/presentation/screens/widgets/payment_Image.dart';
 import 'package:nylon/core/url/url_api.dart';

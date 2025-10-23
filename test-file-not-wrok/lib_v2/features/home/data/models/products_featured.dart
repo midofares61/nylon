@@ -76,7 +76,7 @@ class Products extends Productss {
   @override
   num? afterDiscount;
   @override
-  List<Discounts>? offer;
+  List<Discounts>? offers;
 
   Products({
     this.productIdP,
@@ -101,7 +101,7 @@ class Products extends Productss {
     required super.quantity,
     required super.image,
     this.afterDiscount,
-    this.offer,
+    this.offers,
   });
 
   factory Products.fromJson(Map<String, dynamic> json) {
@@ -125,7 +125,7 @@ class Products extends Productss {
           : json['after_discount'] is String
               ? num.tryParse(json['after_discount']) ?? 0
               : 0,
-      offer: json['offer'] != null
+      offers: json['offer'] != null
           ? (json['offer'] as List).map((v) => Discounts.fromJson(v)).toList()
           : null,
     );

@@ -34,19 +34,20 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyAKvfsDJ9vvAL02qiViln1-g2NnAduLEMM',
-    appId: '1:1088051047885:android:640ced6fda04665da2a884',
-    messagingSenderId: '1088051047885',
-    projectId: 'nylonsa-finial-project8-27',
-    storageBucket: 'nylonsa-finial-project8-27.firebasestorage.app',
+    apiKey: 'AIzaSyCj68gmDTAxIEOas-bdNgqKIvnAUErPcUI',
+    appId: '1:998368370881:android:22f1434a4d8fc65ab37440',
+    messagingSenderId: '998368370881',
+    projectId: 'naylon-ccbf2',
+    storageBucket: 'naylon-ccbf2.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyAKvfsDJ9vvAL02qiViln1-g2NnAduLEMM',
-    appId: '1:1088051047885:ios:7e613dc25d15d758a2a884',
-    messagingSenderId: '1088051047885',
-    projectId: 'nylonsa-finial-project8-27',
-    storageBucket: 'nylonsa-finial-project8-27.firebasestorage.app',
+    apiKey: 'AIzaSyCMnrxJ7_dJ_qHu8zexInnGZxDolAJWcJE',
+    appId: '1:998368370881:ios:5a9876b3292bcd45b37440',
+    messagingSenderId: '998368370881',
+    projectId: 'naylon-ccbf2',
+    storageBucket: 'naylon-ccbf2.firebasestorage.app',
     iosBundleId: 'com.nylonsa.app',
   );
+
 }

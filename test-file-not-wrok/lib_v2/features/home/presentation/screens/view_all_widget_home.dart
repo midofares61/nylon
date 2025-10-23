@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:nylon/core/services/services.dart';
-import 'package:nylon/features/home/data/models/category_menu.dart';
-import 'package:nylon/features/home/data/models/mobile_slider.dart';
-import 'package:nylon/features/home/data/models/products_featured.dart';
-import 'package:nylon/features/home/presentation/controller/home_controller.dart';
-import 'package:nylon/features/home/presentation/screens/widgets/categories_on_home.dart';
-import 'package:nylon/features/home/presentation/screens/widgets/grid_view_banner_home.dart';
-import 'package:nylon/features/home/presentation/screens/widgets/image_home.dart';
-import 'package:nylon/features/home/presentation/screens/widgets/products_list_on_home.dart';
-import 'package:nylon/features/home/presentation/screens/widgets/slider_offers.dart';
-
+import '../../data/models/category_menu.dart';
+import '../../data/models/mobile_slider.dart';
+import '../../data/models/products_featured.dart';
 import '../../data/models/mobile_featured.dart';
+import '../controller/home_controller.dart';
+import 'widgets/categories_on_home.dart';
+import 'widgets/grid_view_banner_home.dart';
+import 'widgets/image_home.dart';
+import 'widgets/products_list_on_home.dart';
+import 'widgets/slider_offers.dart';
 
 class HomeViewAllWidget extends StatefulWidget {
   const HomeViewAllWidget({super.key});
@@ -94,9 +93,9 @@ class _HomeViewAllWidgetState extends State<HomeViewAllWidget> {
       case 'products_featured':
         ProductsFeatured products = item['data'];
         return ProductsListOnHome(
-          products: _myServices.sharedPreferences.getString('Lang') == 'ar'
+          products: (_myServices.sharedPreferences.getString('Lang') == 'ar'
               ? products.productsAr!
-              : products.productsEn!,
+              : products.productsEn!).cast<Productss>(),
           nameAr: products.nameAr,
           nameEn: products.nameEn,
         );

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-
-import '../../../../../../../core/theme/colors_app.dart';
+import 'package:nylon/core/theme/colors_app.dart';
 
 class ButtonOnCart extends StatelessWidget {
   final double width;

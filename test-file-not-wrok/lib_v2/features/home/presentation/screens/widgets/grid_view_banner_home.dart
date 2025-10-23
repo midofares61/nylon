@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import 'package:nylon/core/services/services.dart';
 import 'package:nylon/core/theme/colors_app.dart';
 import 'package:nylon/core/widgets/cached_network_image.dart';
-import 'package:nylon/features/home/data/models/multi_banner.dart';
+import '../../../data/models/multi_banner.dart';
 
 // ignore: must_be_immutable
 class GridViewBannerHome extends StatelessWidget {
